@@ -2,24 +2,36 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://primosmusings.web.app/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://primosmusings.web.app/episodes/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://primosmusings.web.app/daily/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://primosmusings.web.app/nfl/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://primosmusings.web.app/episodes/primos-news-bites-dec-11-edition-vikings-defense-stifles-pats-new-zealand-ahead--se3u13aq.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://primosmusings.web.app/episodes/2026-27-nfl-week-14-preview-can-the-49ers-win-the-nfc-west-playoff-race-tightens-ce3tvqi3.html</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
