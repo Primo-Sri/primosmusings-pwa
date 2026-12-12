@@ -4,6 +4,9 @@ All notable changes to the app are recorded here. Most recent first.
 
 ---
 
+## v68 — 2026-12-07
+- **YouTube channel link added** (youtube.com/@primosmusings, created for branding). It appears as a full-width "YouTube Channel" tile under All Platforms on the Listen tab, and as a row in both "Listen on" link lists. It's also added to the site's search-engine profile list (`sameAs`), so Google can tie the channel to the podcast. The existing YT Music playlist links stay as they were
+
 ## v67 — 2026-11-21
 - **"Also on" platform links under every episode.** The Home Latest Episode card and each card in the Listen tab's episode list now have a row of small buttons: Spotify, Apple, Amazon, YT Music, iHeart, Pocket Casts. **Apple opens the exact episode** (looked up from Apple's free podcast lookup, latest 200 episodes). Spotify searches for the episode title. Amazon, YouTube Music, iHeart and Pocket Casts have no public way to look up a single episode, so they open the show, where the newest episode is at the top. Clicks are counted by the existing outbound-click tracking
 
