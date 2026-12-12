@@ -4,6 +4,17 @@ All notable changes to the app are recorded here. Most recent first.
 
 ---
 
+## v69 — 2026-12-12
+- **Redesign: "Listen-first" (Option B).** Less clutter, the same content.
+  - **Four tabs:** Today, Episodes, Bites, Guests. The Primo tab is gone (its bio is in Menu → About Me and on the Guests tab). More became a **☰ menu** button at the top right.
+  - **Today:** the date, one big card for the newest episode (sport, length, guest, a big **Play episode** button, and a share button for other apps), the newest newsletter, any polls, and a **Recent** list of the next four episodes. The show's description, the episode count, the plays total and the episode archive link moved to an "About the show" section at the bottom. The stats box, the "Also today" cards, the sport chips and the "Trending" list (which showed only a couple of plays each) are gone.
+  - **Episodes:** compact rows (title, date, length, guest) with a play button, a search box, and **sport filters that work** (All, News Bites, NFL, Tennis, Golf, Cricket, Soccer, F1, NBA, College, Cycling). They search the whole feed, not just the latest 20, with **Show more**. The Spotify player embed, the platform tiles and the Recent/By Sport toggle are gone.
+  - **"Listen on your app" sheet:** the six "Also on" chips under every episode are replaced by one ⋯ button that opens a sheet with every app (Apple opens the exact episode) plus the YouTube channel.
+  - **Bites** (the newsletters) is now its own tab instead of being hidden under More.
+  - Guests and the menu got page titles; the Top Guests podium shows "Daniel" instead of "Dr".
+  - New icons in the tab bar (drawn, not emoji). The tab bar highlights in green.
+- **All-time plays updated to 12,627** (from Spotify for Creators, was 11,970).
+
 ## v68 — 2026-12-07
 - **YouTube channel link added** (youtube.com/@primosmusings, created for branding). It appears as a full-width "YouTube Channel" tile under All Platforms on the Listen tab, and as a row in both "Listen on" link lists. It's also added to the site's search-engine profile list (`sameAs`), so Google can tie the channel to the podcast. The existing YT Music playlist links stay as they were
 

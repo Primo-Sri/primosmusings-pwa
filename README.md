@@ -28,9 +28,9 @@ Event parameters (the episode title, for example) show on the Realtime hit right
 |---|---|---|
 | `page_view` | A visit to the app, an `/episodes/` page, `/daily/`, or `/nfl/` | page address (added by GA4) |
 | `episode_play` | A new episode starts in the app player, the first play of the audio on an episode or newsletter page, or Spotify reports that playback started inside the embed | `episode_title`, `episode_id`, `episode_url`, `play_source` (`app`, `page_audio`, or `spotify_embed`) |
-| `spotify_embed_interaction` | A click inside the Spotify player on the Listen tab (one per visit) | `embed_url` |
+| `spotify_embed_interaction` | A click inside a Spotify player embedded on a page (one per visit). The app itself no longer has one since the v69 redesign, so this now comes only from pages that embed the player | `embed_url` |
 | `outbound_click` | A click that leaves for a listening app: Spotify, Apple Podcasts, YouTube, Amazon Music, iHeart, Pocket Casts, and the other podcast apps linked from the site | `platform`, `link_url`, `link_text` |
 
-`play_source=app` matches the play that already increments the Home tab's list. Pausing and pressing play on the same episode is not a second play. A play inside the Spotify embed is counted only when the embed reports playback (`playback_started`, or a `playback_update` that goes from paused to playing). The click event is separate, because a tap on that player is not always a play.
+`play_source=app` matches the play that already increments the in-app play count (Firestore `playStats`, shown in admin's Top Played). Pausing and pressing play on the same episode is not a second play. A play inside the Spotify embed is counted only when the embed reports playback (`playback_started`, or a `playback_update` that goes from paused to playing). The click event is separate, because a tap on that player is not always a play.
 
 The admin page is not tracked.

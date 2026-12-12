@@ -212,9 +212,9 @@ Good to know:
 - **Made a mistake?** Publish again with the same newsletter picked. It replaces what's live. Or under **Live now** in admin, tap **Remove** next to that newsletter (can't be undone).
 - An old NFL Preview stays up until you publish the next one or tap **Remove**.
 - The image is shrunk automatically (admin shows the before and after size) so it loads fast.
-- **In the app:** newsletters live on the **Home** tab, inside the episode cards (see below). There's no separate tab. **📰 See the newsletter** opens the **Newsletters** page at that image (‹ Back returns to Home), and **More → 📰 Newsletters** lists every newsletter that's live, News Bites first with its Play button. On the Home tab, the Latest Episode card carries its newsletter's buttons, and every other episode from the same day (e.g. News Bites next to the NFL Recap) gets its own **"Also today"** card with Listen Now — plus See the newsletter and Read on Substack once that newsletter is published. Up to two "Also today" cards. A separate newsletter card only appears when no episode card already links it (e.g. on a guest-only day, or before today's newsletter is published).
+- **In the app (since v69):** newsletters have their own **Bites** tab, which lists every newsletter that's live, News Bites first with its Play button. On **Today**, the big episode card carries its newsletter's buttons (**📰 See the newsletter**, which opens the Bites tab at that image, and **Read on Substack →**). Below it, a **Bite card** shows the newest newsletter, unless the big card already links that same one. Today's other episodes are in the **Recent** list under it.
 - **Share links:** `/daily/` for News Bites and `/nfl/` for the NFL ones, so people without the app can read them.
-- **Episodes and newsletters link to each other in the app, automatically.** When an episode has a matching newsletter, the Home tab's **Latest Episode** card gets **📰 See the newsletter** (opens its image in News) and **Read on Substack →**. Each NFL card in News gets a **▶ Play episode** button. Matching is by title and date:
+- **Episodes and newsletters link to each other in the app, automatically.** When the newest episode has a matching newsletter, the big card on **Today** gets **📰 See the newsletter** (opens its image in Bites) and **Read on Substack →**. Each NFL card in Bites gets a **▶ Play episode** button. Matching is by title and date:
   - an episode with "News Bites" in the title ↔ the News Bites newsletter on the **same day**
   - "Recap" with "NFL" **or** a week number ("Week 7") in the title ↔ the NFL Recap, **within 3 days**
   - "Preview" with "NFL" **or** a week number in the title ↔ the NFL Preview, **within 3 days**
@@ -280,9 +280,13 @@ Good to know:
 - **Never push to GitHub without asking Claude to bump the SW cache version** (`sw.js`).
   If you forget, some users will see stale content until their browser refreshes on its own.
 - **Admin page URL:** primosmusings.web.app/admin.html (bookmark this on your phone)
-- **"Also on" platform buttons are automatic.** Every episode card gets Spotify / Apple / Amazon /
-  YT Music / iHeart / Pocket Casts buttons with nothing to do per episode. The show links live in
-  the `PLATFORMS` list in `index.html` — edit there if a platform's show address ever changes.
+- **"Listen on your app" is automatic.** Every episode's ⋯ button (and the share button on Today's
+  big card) opens one sheet with Spotify / Apple Podcasts / Amazon Music / YouTube Music / iHeart /
+  Pocket Casts, plus the YouTube channel. Nothing to do per episode. The show links live in the
+  `PLATFORMS` list in `index.html`; edit there if a platform's show address ever changes.
+- **App layout (since v69):** four tabs at the bottom: **Today**, **Episodes**, **Bites**, **Guests**.
+  The ☰ button at the top right opens the menu: About Me, Podcast Links, Contact, Substack, Help,
+  Full Website. Old `?tab=listen` and `?tab=daily` links still open Episodes and Bites.
 - **Platform stats live in different places:** Spotify for Creators total (11,970) already includes
   Apple, Amazon, iHeart and Pocket Casts downloads. YouTube is separate (YouTube Studio).
   Amazon's own dashboard: podcasters.amazon.com (show claimed Feb 2023). Followers can be added

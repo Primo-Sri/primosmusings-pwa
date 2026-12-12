@@ -229,7 +229,9 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;o
 }
 .nav-btn.active{color:#fff}
 .nav-btn.active::before{transform:scaleX(1)}
-.nav-icon{font-size:1.25rem;line-height:1}
+.nav-icon{font-size:1.25rem;line-height:1;display:flex}
+.nav-icon svg{width:22px;height:22px}
+.nav-btn.active .nav-icon{color:var(--green)}
 .nav-label{font-size:.58rem;font-weight:600;letter-spacing:.02em}
 
 /* ── Install banner ─────────────────────────────────── */
@@ -322,32 +324,25 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;o
 /* ══════════════════════════════════════════════════════
    HOME
 ══════════════════════════════════════════════════════ */
-.home-hero{
-  background:linear-gradient(160deg,#0d1f40 0%,#000 60%);
-  border:1px solid rgba(26,115,232,.2);
-  border-radius:var(--radius);padding:18px;margin-bottom:14px;
-  position:relative;overflow:hidden;
-}
-.home-hero::before{
-  content:'';position:absolute;top:-30px;right:-30px;
-  width:160px;height:160px;border-radius:50%;
-  background:radial-gradient(circle,rgba(26,115,232,.18) 0%,transparent 70%);
-  pointer-events:none;
-}
-.home-hero-row{display:flex;gap:14px;align-items:center;margin-bottom:12px}
-.home-logo{
-  width:72px;height:72px;border-radius:12px;
-  object-fit:cover;flex-shrink:0;
-  border:2px solid rgba(26,115,232,.5);
-  box-shadow:0 8px 24px rgba(26,115,232,.25);
-}
-.home-hero-text .est{font-size:.6rem;color:var(--blue);font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
-.home-hero-text h1{font-size:1.15rem;font-weight:800;color:#fff;line-height:1.2;margin-bottom:5px}
-.home-hero-text p{font-size:.73rem;color:rgba(255,255,255,.55);line-height:1.5}
-.home-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border-radius:8px;overflow:hidden}
-.home-stat{background:rgba(255,255,255,.04);padding:10px 6px;text-align:center}
-.home-stat .n{font-size:1.2rem;font-weight:900;color:#fff;line-height:1}
-.home-stat .l{font-size:.55rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+/* Page heading used by Today and Episodes */
+.page-head{margin:2px 2px 14px}
+.page-eyebrow{font-size:.75rem;font-weight:600;color:#a3a3a3}
+.page-title{font-size:1.6rem;font-weight:900;color:#fff;letter-spacing:-.01em;line-height:1.15}
+
+/* Section heading with an optional link on the right */
+.row-head{display:flex;align-items:baseline;justify-content:space-between;margin:18px 2px 4px}
+.row-head-label{font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#a3a3a3}
+.row-head-link{background:none;border:none;padding:6px 0;font-family:inherit;font-size:.75rem;font-weight:700;color:var(--gold);cursor:pointer}
+
+/* About the show — bottom of Today (keeps the show's description and the archive link for search engines) */
+.show-about{margin-top:26px;padding:18px 4px 8px;border-top:1px solid var(--border);text-align:center}
+.show-about h1{font-size:1rem;font-weight:800;color:#fff}
+.show-about .tagline{font-size:.78rem;color:#a3a3a3;margin-top:2px}
+.show-about .about-text{font-size:.76rem;color:rgba(255,255,255,.6);line-height:1.65;margin-top:10px}
+.show-about .about-text strong{color:#fff}
+.show-stats{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;font-size:.74rem;color:#a3a3a3;margin-top:12px}
+.show-stats b{color:var(--gold);font-weight:800}
+.show-about .archive-link{display:inline-block;margin-top:12px;font-size:.8rem;font-weight:700;color:var(--blue2);padding:6px 0}
 
 /* News Bites newsletter card (Home tab) — hidden until an issue exists */
 .bite-card{
@@ -401,23 +396,30 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;o
 }
 .dt-state .dt-btn{margin-top:12px}
 
-.latest-card{
-  background:linear-gradient(135deg,#051830 0%,#0a1f35 100%);
-  border:1px solid rgba(29,185,84,.25);
-  border-radius:var(--radius);padding:14px;margin-bottom:14px;
-  position:relative;overflow:hidden;
+/* Today: the newest episode, big */
+.hero-card{
+  background:#141c2c;border:1px solid #22304a;
+  border-radius:20px;padding:16px;margin-bottom:14px;
 }
-.latest-card::after{
-  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
-  background:linear-gradient(90deg,transparent,rgba(29,185,84,.4),transparent);
+.hero-row{display:flex;gap:14px;align-items:center}
+.hero-art{width:84px;height:84px;border-radius:14px;object-fit:cover;flex-shrink:0;background:#0f2a1a}
+.hero-text{flex:1;min-width:0}
+.hero-tag{font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+.hero-title{font-size:1.05rem;font-weight:800;color:#fff;line-height:1.3;margin-top:4px}
+.hero-sub{font-size:.75rem;color:#a3a3a3;margin-top:4px}
+.hero-actions{display:flex;gap:12px;align-items:center;margin-top:14px}
+.btn-hero-play{
+  flex:1;height:52px;border-radius:26px;background:var(--green);color:#000;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  font-size:1rem;font-weight:800;text-decoration:none;-webkit-tap-highlight-color:transparent;
 }
-.lc-badge{display:inline-flex;align-items:center;gap:5px;margin-bottom:8px}
-.lc-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
-.lc-label{font-size:.62rem;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.08em}
-.lc-date{font-size:.62rem;color:var(--muted);margin-left:auto}
-.latest-card h3{font-size:.92rem;font-weight:700;color:#fff;line-height:1.35;margin-bottom:5px}
-.latest-card p{font-size:.72rem;color:rgba(255,255,255,.5);line-height:1.5;margin-bottom:12px}
+.btn-hero-play svg{width:16px;height:16px}
+.btn-listen-on{
+  width:52px;height:52px;border-radius:26px;flex-shrink:0;cursor:pointer;
+  background:transparent;border:1px solid #34425e;color:#fff;
+  display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;
+}
+.btn-listen-on svg{width:20px;height:20px}
 /* Polls (Home tab) */
 .poll-card{
   background:var(--card);border:1px solid rgba(77,158,247,.3);
@@ -456,76 +458,33 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;o
 }
 .btn-play-now svg{width:13px;height:13px}
 
-.desc-card{
-  background:var(--card);border:1px solid var(--border);
-  border-radius:var(--radius);padding:14px;margin-bottom:14px;
-}
-.desc-card p{font-size:.78rem;color:rgba(255,255,255,.65);line-height:1.7;margin-bottom:8px}
-.desc-card p:last-child{margin-bottom:0}
-.desc-card strong{color:#fff}
-
-.trend-card{
-  background:var(--card);border:1px solid var(--border);
-  border-radius:var(--radius);padding:14px;margin-bottom:14px;
-}
-.trend-total{
-  display:flex;align-items:baseline;gap:8px;
-  padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--border);
-}
-.trend-total-n{font-size:1.3rem;font-weight:800;color:var(--gold)}
-.trend-total-l{font-size:.68rem;color:var(--muted)}
-.trend-row{display:flex;align-items:center;gap:10px;padding:7px 0}
-.trend-rank{font-size:.75rem;font-weight:800;color:var(--gold);width:16px;flex-shrink:0}
-.trend-title{flex:1;font-size:.78rem;line-height:1.35;min-width:0}
-.trend-count{font-size:.72rem;font-weight:700;color:var(--green);white-space:nowrap;flex-shrink:0}
-
-.sport-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
-.sport-chip{
-  background:rgba(26,115,232,.12);color:var(--blue2);
-  font-size:.65rem;font-weight:600;padding:4px 10px;
-  border-radius:20px;border:1px solid rgba(26,115,232,.2);
-}
-
 /* ══════════════════════════════════════════════════════
-   LISTEN
+   EPISODES
 ══════════════════════════════════════════════════════ */
-.spotify-card{
-  background:var(--card);border:1px solid var(--border);
-  border-radius:var(--radius);overflow:hidden;margin-bottom:14px;
-}
-.spotify-card-head{padding:12px 14px 10px;display:flex;align-items:center;gap:8px}
-.spotify-card-head .sc-icon{width:26px;height:26px}
-.spotify-card-head h2{font-size:.9rem;font-weight:800;color:#fff}
-.spotify-card-head p{font-size:.68rem;color:var(--muted);margin-left:auto}
-.spotify-card iframe{display:block;width:100%}
-
-.platforms-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
-.platform-tile{
-  display:flex;align-items:center;gap:10px;
-  background:var(--card);border:1px solid var(--border);
-  border-radius:var(--radius-sm);padding:11px 12px;
-  text-decoration:none;
-  transition:border-color .15s,background .15s;
-  -webkit-tap-highlight-color:transparent;
-}
-.platform-tile:active{background:var(--card2);border-color:rgba(255,255,255,.15)}
-.pt-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
-.pt-name{font-size:.78rem;font-weight:700;color:#fff}
-.pt-sub{font-size:.6rem;color:var(--muted);margin-top:1px}
-.pt-arrow{color:var(--muted);margin-left:auto;font-size:.8rem}
-
 .ep-loading{text-align:center;padding:28px 16px;color:var(--muted);font-size:.78rem}
 
-/* ── Episode view toggle ─────────────────────────────── */
-.ep-view-toggle{display:flex;gap:6px;margin:14px 0 16px}
-.ep-view-btn{
-  flex:1;padding:9px 0;border-radius:10px;border:1px solid var(--border);
-  background:var(--card);color:var(--muted);font-size:.78rem;font-weight:600;
-  cursor:pointer;transition:all .2s;letter-spacing:.03em;
+/* Search box (opens the search screen) and the sport filters */
+.ep-search{
+  width:100%;height:44px;display:flex;align-items:center;gap:10px;
+  background:var(--card);border:1px solid #262626;border-radius:12px;
+  padding:0 12px;color:#a3a3a3;font-family:inherit;font-size:.85rem;cursor:pointer;text-align:left;
 }
-.ep-view-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.ep-search svg{width:16px;height:16px;flex-shrink:0}
+.ep-filters{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 6px;padding:0 16px}
+.ep-filters::-webkit-scrollbar{display:none}
+.ep-filter{
+  flex-shrink:0;height:34px;padding:0 14px;border-radius:17px;cursor:pointer;
+  border:1px solid #2c2c2c;background:transparent;color:#e5e5e5;
+  font-family:inherit;font-size:.8rem;font-weight:600;white-space:nowrap;
+}
+.ep-filter.active{background:#fff;border-color:#fff;color:#000;font-weight:700}
+.ep-more-btn{
+  display:block;width:100%;height:44px;margin-top:12px;border-radius:12px;cursor:pointer;
+  background:var(--card);border:1px solid var(--border);color:#fff;font-family:inherit;font-size:.82rem;font-weight:700;
+}
+.ep-archive-link{display:block;text-align:center;margin-top:14px;font-size:.8rem;font-weight:700;color:var(--blue2);padding:8px}
 
-/* ── Sport chips (browse by sport) ──────────────────── */
+/* ── Sport chips (About page) ───────────────────────── */
 .sport-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px;scrollbar-width:none}
 .sport-chips::-webkit-scrollbar{display:none}
 .sport-chip{
@@ -535,60 +494,56 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;o
 }
 .sport-chip.active{background:var(--blue);border-color:var(--blue);color:#fff}
 
-/* ── Sport episode cards ─────────────────────────────── */
-.sport-ep-card{
-  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
-  padding:13px 14px;margin-bottom:10px;display:flex;align-items:center;
-  gap:12px;cursor:pointer;transition:border-color .2s;text-decoration:none;
-}
-.sport-ep-card:active{border-color:rgba(26,115,232,.5)}
-.sport-ep-icon{font-size:1.4rem;flex-shrink:0;width:36px;text-align:center}
-.sport-ep-body{flex:1;min-width:0}
-.sport-ep-title{font-size:.82rem;font-weight:700;color:var(--text);line-height:1.3;margin-bottom:3px}
-.sport-ep-meta{font-size:.72rem;color:var(--muted)}
-.sport-ep-arrow{color:var(--green);font-size:1rem;flex-shrink:0}
 .spin{display:inline-block;width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite;margin-bottom:8px;display:block;margin:0 auto 8px}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-.ep-card{
-  background:var(--card);border:1px solid var(--border);
-  border-radius:var(--radius);padding:14px;margin-bottom:8px;
-  transition:border-color .15s;
+/* One compact episode row: title + details, "listen on" button, play button.
+   Used by Today's Recent list and the Episodes tab. */
+.ep-row2{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid #1c1c1c}
+.ep-row2:last-child{border-bottom:none}
+.ep-row2-main{flex:1;min-width:0}
+.ep-row2-title{font-size:.86rem;font-weight:700;color:#fff;line-height:1.3}
+.ep-row2-meta{font-size:.72rem;color:#a3a3a3;margin-top:3px}
+.ep-row2-meta .guest{color:var(--green)}
+.ep-row2-more,.ep-row2-play{
+  width:44px;height:44px;border-radius:22px;flex-shrink:0;cursor:pointer;border:none;
+  display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;
 }
-.ep-card:active{border-color:rgba(255,255,255,.15)}
-.ep-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.ep-num{font-size:.6rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.ep-dur{font-size:.6rem;color:var(--muted)}
-.ep-title{font-size:.88rem;font-weight:700;color:#fff;line-height:1.35;margin-bottom:7px}
-.ep-meta-row{display:flex;align-items:center;gap:7px;margin-bottom:8px;flex-wrap:wrap}
-.ep-host-tag{
-  font-size:.6rem;font-weight:700;padding:2px 8px;
-  border-radius:20px;text-transform:uppercase;letter-spacing:.04em;
-  display:inline-block;
+.ep-row2-more{background:transparent;color:#8a8a8a}
+.ep-row2-more svg{width:18px;height:18px}
+.ep-row2-play{background:#1a1a1a;color:var(--green)}
+.ep-row2-play svg{width:13px;height:13px}
+
+/* "Listen on your app" sheet — the one place listing every app, for one episode */
+#listen-sheet{position:fixed;inset:0;z-index:400;display:flex;align-items:flex-end;justify-content:center}
+#listen-sheet[hidden]{display:none}
+.sheet-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.sheet-panel{
+  position:relative;width:100%;max-width:430px;background:#151515;
+  border-top:1px solid #2a2a2a;border-radius:22px 22px 0 0;
+  padding:10px 16px calc(18px + var(--safe-b));
+  animation:sheetUp .2s ease both;
 }
-.tag-primo{background:rgba(232,170,48,.12);color:var(--gold);border:1px solid rgba(232,170,48,.2)}
-.tag-guest{background:rgba(29,185,84,.1);color:var(--green);border:1px solid rgba(29,185,84,.2)}
-.ep-date{font-size:.6rem;color:var(--muted)}
-.ep-desc{font-size:.73rem;color:rgba(255,255,255,.5);line-height:1.55;margin-bottom:10px}
-.btn-ep-play{
-  display:inline-flex;align-items:center;gap:5px;
-  background:rgba(29,185,84,.1);color:var(--green);
-  border:1px solid rgba(29,185,84,.2);
-  border-radius:7px;padding:7px 13px;font-size:.72rem;font-weight:700;
-  text-decoration:none;-webkit-tap-highlight-color:transparent;
+@keyframes sheetUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sheet-panel{animation:none}}
+.sheet-handle{width:40px;height:4px;border-radius:2px;background:#3a3a3a;margin:0 auto 12px}
+.sheet-panel h2{font-size:1.1rem;font-weight:800;color:#fff}
+.sheet-ep{font-size:.76rem;color:#a3a3a3;margin-top:3px;line-height:1.4}
+.sheet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.sheet-app{
+  display:flex;align-items:center;gap:10px;height:48px;padding:0 12px;border-radius:12px;
+  background:#1f1f1f;color:#fff;font-size:.85rem;font-weight:700;text-decoration:none;
 }
-/* Per-episode "Also on" row of streaming platform chips */
-.ep-platforms{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:10px}
-.ep-platforms-label{font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
-.pl-chip{
-  display:inline-flex;align-items:center;gap:4px;
-  font-size:.62rem;font-weight:600;color:rgba(255,255,255,.75);
-  background:rgba(255,255,255,.04);border:1px solid var(--border);
-  border-radius:20px;padding:3px 8px;text-decoration:none;
-  -webkit-tap-highlight-color:transparent;
+.sheet-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.sheet-yt{
+  display:flex;align-items:center;justify-content:center;gap:8px;height:48px;margin-top:8px;
+  border-radius:12px;border:1px solid #333;color:#fff;font-size:.85rem;font-weight:700;text-decoration:none;
 }
-.pl-chip:active{background:rgba(255,255,255,.1)}
-.pl-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.sheet-yt svg{width:16px;height:16px}
+.sheet-close{
+  display:block;width:100%;height:44px;margin-top:6px;border:none;background:transparent;
+  color:#a3a3a3;font-family:inherit;font-size:.9rem;font-weight:600;cursor:pointer;
+}
 
 /* ══════════════════════════════════════════════════════
    GUESTS
@@ -918,6 +873,27 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;o
           <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
         </svg>
       </button>
+      <button class="icon-btn" id="menu-btn" onclick="switchTab('more')" aria-label="Menu: about, podcast links, contact, help">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- "Listen on your app" sheet: every app, for one episode -->
+  <div id="listen-sheet" hidden>
+    <div class="sheet-backdrop" onclick="closeListenSheet()"></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-handle"></div>
+      <h2 id="sheet-title">Listen on your app</h2>
+      <p class="sheet-ep" id="sheet-ep"></p>
+      <div class="sheet-grid" id="sheet-apps"></div>
+      <a class="sheet-yt" href="https://www.youtube.com/@primosmusings" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ff3b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg>
+        Watch on the YouTube channel
+      </a>
+      <button class="sheet-close" type="button" onclick="closeListenSheet()">Close</button>
     </div>
   </div>
 
@@ -945,39 +921,30 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;o
 
     <!-- ══ HOME ══════════════════════════════════════ -->
     <section id="page-home" class="page active">
-      <div class="home-hero">
-        <div class="home-hero-row">
-          <img class="home-logo" src="logo.jpg" alt="Primosmusings">
-          <div class="home-hero-text">
-            <div class="est">Est. Jan 2023</div>
-            <h1>Primosmusings Podcast</h1>
-            <p>Global sports. Sharp takes. No fluff.</p>
-          </div>
-        </div>
-        <div class="home-stats">
-          <div class="home-stat"><div class="n">3+</div><div class="l">Years</div></div>
-          <div class="home-stat"><div class="n" id="ep-count-stat">770+</div><div class="l">Episodes</div></div>
-          <div class="home-stat"><div class="n">9</div><div class="l">Sports</div></div>
-        </div>
+      <div class="page-head">
+        <div class="page-eyebrow" id="today-date"></div>
+        <div class="page-title">Today</div>
       </div>
 
-      <div class="latest-card" id="home-latest-card">
-        <div style="display:flex;align-items:center;margin-bottom:8px">
-          <div class="lc-badge"><div class="lc-dot"></div><span class="lc-label">Latest Episode</span></div>
-          <span class="lc-date" id="home-latest-date"></span>
+      <div class="hero-card" id="home-latest-card">
+        <div class="hero-row">
+          <img class="hero-art" src="logo.jpg" alt="">
+          <div class="hero-text">
+            <div class="hero-tag" id="home-latest-tag">Latest episode</div>
+            <h2 class="hero-title" id="home-latest-title">Loading latest episode…</h2>
+            <div class="hero-sub" id="home-latest-date"></div>
+          </div>
         </div>
-        <h3 id="home-latest-title" style="color:var(--muted);font-size:.9rem;font-weight:500">Loading latest episode…</h3>
-        <p id="home-latest-desc"></p>
-        <a id="home-latest-link" href="https://open.spotify.com/show/0rN6FI7HAsjcm7Y19FMo0J" target="_blank" style="text-decoration:none" onclick="return playEpisode(this)">
-          <button class="btn-play-now">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-            Listen Now
+        <div class="hero-actions">
+          <a class="btn-hero-play" id="home-latest-link" href="https://open.spotify.com/show/0rN6FI7HAsjcm7Y19FMo0J" target="_blank" onclick="return playEpisode(this)">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Play episode
+          </a>
+          <button class="btn-listen-on" id="home-latest-apps" type="button" aria-label="Listen on another app" onclick="openListenSheet(this.dataset.eptitle)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 7l-4-4-4 4M12 3v12"/></svg>
           </button>
-        </a>
-        <div id="home-latest-platforms"></div>
+        </div>
         <div class="lc-news" id="home-latest-news" hidden></div>
       </div>
-      <div id="home-more-episodes"></div>
 
       <a class="bite-card" id="home-bite-card" href="/daily/" onclick="showNewsletters('home');return false;" hidden>
         <div class="bite-card-top">
@@ -990,127 +957,60 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;o
 
       <div id="home-polls"></div>
 
-      <div class="desc-card">
-        <p>It all started in <strong>Jan 2023</strong> during the Australian Open Tennis by <strong>Primo a.k.a Sri Srinivasan</strong>. Since then, Primo has been breaking down sports across the world.</p>
-        <p>Sharp perspectives, efficient story-telling, and compelling guests who bring expertise and fresh viewpoints. <strong>If it matters in sports, Primosmusings is covering it.</strong></p>
+      <div class="row-head">
+        <span class="row-head-label">Recent</span>
+        <button class="row-head-link" type="button" onclick="switchTab('listen')">All episodes →</button>
       </div>
+      <div id="home-recent"></div>
 
-      <p class="sec-label" style="margin-top:14px">Trending</p>
-      <div class="trend-card">
-        <div class="trend-total">
-          <span class="trend-total-n" id="trend-total-n">8,172</span>
-          <span class="trend-total-l">plays &amp; downloads · updated <span id="trend-total-date">weekly</span></span>
+      <!-- About the show. Also keeps the description and the archive link crawlable for search engines. -->
+      <section class="show-about" aria-label="About the show">
+        <h1>Primosmusings Podcast</h1>
+        <p class="tagline">Global sports. Sharp takes. No fluff.</p>
+        <p class="about-text">It all started in <strong>Jan 2023</strong> during the Australian Open Tennis by <strong>Primo a.k.a Sri Srinivasan</strong>. Since then, Primo has been breaking down sports across the world. Sharp perspectives, efficient story-telling, and compelling guests who bring expertise and fresh viewpoints. <strong>If it matters in sports, Primosmusings is covering it.</strong></p>
+        <div class="show-stats">
+          <span><b id="ep-count-stat">770+</b> episodes</span><span>·</span>
+          <span><b id="trend-total-n">12,627</b> plays &amp; downloads</span><span>·</span>
+          <span>since Jan 2023</span>
         </div>
-        <div id="trend-list"><span style="color:var(--muted);font-size:.78rem">Loading…</span></div>
-      </div>
-
-      <div class="sport-chips">
-        <span class="sport-chip">🎾 Tennis</span><span class="sport-chip">⛳ Golf</span>
-        <span class="sport-chip">🏏 Cricket</span><span class="sport-chip">🏈 NFL</span>
-        <span class="sport-chip">🏀 NBA</span><span class="sport-chip">⚽ Soccer</span>
-        <span class="sport-chip">🏎 Formula 1</span><span class="sport-chip">⚾ Baseball</span>
-        <span class="sport-chip">🚴 Cycling</span>
-      </div>
-
-      <!-- Crawlable links for search engines -->
-      <nav aria-label="Episode archive" style="padding:16px;text-align:center;font-size:.85rem">
-        <h2 style="font-size:1rem;margin-bottom:8px">Episode archive</h2>
-        <p>Every Primosmusings episode, from weekly NFL recaps and previews to the daily Primos News Bites, has its own page.</p>
-        <p><a href="/episodes/" style="color:var(--blue2)">Browse all episodes</a></p>
-      </nav>
+        <nav aria-label="Episode archive">
+          <a class="archive-link" href="/episodes/">Episode archive: every episode has its own page →</a>
+        </nav>
+      </section>
     </section>
 
     <!-- ══ NEWS TAB ══════════════════════════════════ -->
     <section id="page-daily" class="page">
-      <button class="back-btn" type="button" onclick="leaveNewsletters()">‹ Back</button>
       <div class="dt-eyebrow">Primosmusings newsletters</div>
       <h2 class="dt-title">Newsletters</h2>
       <div id="dt-issue" aria-live="polite"><div class="dt-skeleton" role="img" aria-label="Loading the issue"></div></div>
     </section>
 
-    <!-- ══ LISTEN ════════════════════════════════════ -->
+    <!-- ══ EPISODES (tab id stays "listen" so old ?tab=listen links still work) ══ -->
     <section id="page-listen" class="page">
-      <div class="spotify-card">
-        <div class="spotify-card-head">
-          <svg class="sc-icon" viewBox="0 0 24 24" fill="#1DB954"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
-          <h2>Listen Now</h2>
-          <p>Always up to date</p>
-        </div>
-        <iframe src="https://open.spotify.com/embed/show/0rN6FI7HAsjcm7Y19FMo0J?utm_source=generator&theme=0"
-          width="100%" height="232" frameBorder="0"
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy">
-        </iframe>
+      <div class="page-head">
+        <div class="page-eyebrow"><span id="ep-count-head">770+</span> episodes</div>
+        <h2 class="page-title">Episodes</h2>
       </div>
+      <button class="ep-search" type="button" onclick="openSearch()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        Search episodes, guests…
+      </button>
+      <div class="ep-filters" id="ep-filters" role="group" aria-label="Filter by sport"></div>
 
-      <p class="sec-label">All Platforms</p>
-      <div class="platforms-grid">
-        <a class="platform-tile" href="https://open.spotify.com/show/0rN6FI7HAsjcm7Y19FMo0J" target="_blank">
-          <span class="pt-dot" style="background:#1DB954"></span>
-          <div><div class="pt-name">Spotify</div><div class="pt-sub">Stream free</div></div>
-          <span class="pt-arrow">↗</span>
-        </a>
-        <a class="platform-tile" href="https://podcasts.apple.com/in/podcast/primosmusings/id1672851730" target="_blank">
-          <span class="pt-dot" style="background:#fc3c44"></span>
-          <div><div class="pt-name">Apple Podcasts</div><div class="pt-sub">iOS & Mac</div></div>
-          <span class="pt-arrow">↗</span>
-        </a>
-        <a class="platform-tile" href="https://www.youtube.com/playlist?list=PL15rJes1kJmHmPAQm7FRzX5VqAXi1slvX" target="_blank">
-          <span class="pt-dot" style="background:#FF0000"></span>
-          <div><div class="pt-name">YT Music</div><div class="pt-sub">YouTube</div></div>
-          <span class="pt-arrow">↗</span>
-        </a>
-        <a class="platform-tile" href="https://music.amazon.com/podcasts/26244d08-ef1b-430e-8e03-38f33efb7adb/primosmusings" target="_blank">
-          <span class="pt-dot" style="background:#FF9900"></span>
-          <div><div class="pt-name">Amazon Music</div><div class="pt-sub">Alexa ready</div></div>
-          <span class="pt-arrow">↗</span>
-        </a>
-        <a class="platform-tile" href="https://www.iheart.com/podcast/269-primosmusings-143372825/" target="_blank">
-          <span class="pt-dot" style="background:#C6002B"></span>
-          <div><div class="pt-name">iHeart Radio</div><div class="pt-sub">Free</div></div>
-          <span class="pt-arrow">↗</span>
-        </a>
-        <a class="platform-tile" href="https://pca.st/0y890ls4" target="_blank">
-          <span class="pt-dot" style="background:#f43e37"></span>
-          <div><div class="pt-name">Pocket Casts</div><div class="pt-sub">Best app</div></div>
-          <span class="pt-arrow">↗</span>
-        </a>
-        <a class="platform-tile" href="https://www.youtube.com/@primosmusings" target="_blank" style="grid-column:1/-1">
-          <span class="pt-dot" style="background:#FF0000"></span>
-          <div><div class="pt-name">YouTube Channel</div><div class="pt-sub">@primosmusings</div></div>
-          <span class="pt-arrow">↗</span>
-        </a>
+      <div id="ep-loading" class="ep-loading"><div class="spin"></div><br>Loading episodes…</div>
+      <div id="ep-list"></div>
+      <button class="ep-more-btn" id="ep-more" type="button" onclick="showMoreEpisodes()" hidden>Show more</button>
+      <div id="ep-error" style="display:none" class="ep-loading">
+        <p style="margin-bottom:10px">Couldn't load episodes.</p>
+        <a href="https://open.spotify.com/show/0rN6FI7HAsjcm7Y19FMo0J" target="_blank" class="btn-read">Open on Spotify →</a>
       </div>
-
-      <p class="sec-label" style="margin-top:18px">Episodes</p>
-      <div class="ep-view-toggle">
-        <button class="ep-view-btn active" id="btn-recent" onclick="switchEpView('recent')">▶ Recent</button>
-        <button class="ep-view-btn" id="btn-sport" onclick="switchEpView('sport')">🏅 By Sport</button>
-      </div>
-
-      <!-- Recent: RSS feed -->
-      <div id="view-recent">
-        <div id="ep-loading" class="ep-loading"><div class="spin"></div><br>Loading episodes…</div>
-        <div id="ep-list"></div>
-        <div id="ep-error" style="display:none" class="ep-loading">
-          <p style="margin-bottom:10px">Couldn't load episodes.</p>
-          <a href="https://open.spotify.com/show/0rN6FI7HAsjcm7Y19FMo0J" target="_blank" class="btn-read">Open on Spotify →</a>
-        </div>
-      </div>
-
-      <!-- By Sport: curated index -->
-      <div id="view-sport" style="display:none">
-        <div class="sport-chips" id="sport-chip-bar">
-          <button class="sport-chip active" onclick="filterSportEps('NFL',this)">🏈 NFL</button>
-          <button class="sport-chip" onclick="filterSportEps('Golf',this)">⛳ Golf</button>
-          <button class="sport-chip" onclick="filterSportEps('Tennis',this)">🎾 Tennis</button>
-          <button class="sport-chip" onclick="filterSportEps('Soccer',this)">⚽ Soccer</button>
-        </div>
-        <div id="sport-ep-list"></div>
-      </div>
+      <a class="ep-archive-link" href="/episodes/">Episode archive: every episode has its own page →</a>
     </section>
 
     <!-- ══ GUESTS ════════════════════════════════════ -->
     <section id="page-guests" class="page">
+      <div class="page-head"><h2 class="page-title">Guests</h2></div>
       <div class="guests-stats">
         <div class="gstat"><div class="n" id="stat-guests">12</div><div class="l">Guests</div></div>
         <div class="gstat"><div class="n" id="stat-guest-eps">25</div><div class="l">Guest Episodes</div></div>
@@ -1154,57 +1054,15 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;o
       <div class="sport-filter" id="sport-filter">
         <button class="sport-pill active" onclick="filterGuests('All',this)">All</button>
       </div>
-      <p style="font-size:.68rem;color:var(--muted);text-align:center;padding:4px 16px 10px;line-height:1.6">Episode links open in Spotify. Also available on Apple Podcasts, Amazon Music &amp; more — see the <button onclick="switchTab('listen')" style="background:none;border:none;color:var(--blue);font-size:.68rem;cursor:pointer;padding:0;font-family:inherit">Listen tab</button>.</p>
+      <p style="font-size:.68rem;color:var(--muted);text-align:center;padding:4px 16px 10px;line-height:1.6">Episode links open in Spotify. Also on Apple Podcasts, Amazon Music &amp; more.</p>
       <p class="sec-label" id="guests-label" style="margin-bottom:8px">All guests · ranked by appearances</p>
       <div id="guests-list"></div>
-    </section>
-
-    <!-- ══ PRIMO ═════════════════════════════════════ -->
-    <section id="page-primo" class="page">
-      <div style="text-align:center;padding:24px 16px 16px">
-        <div style="width:72px;height:72px;font-size:1.4rem;font-weight:800;background:linear-gradient(135deg,#7a4f00,var(--gold));border-radius:18px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;color:#fff">SR</div>
-        <div style="font-size:1.1rem;font-weight:700;color:#fff">Sridhar Srinivasan</div>
-        <div style="font-size:.78rem;color:var(--gold);font-weight:600;margin-top:3px">Primo · Host &amp; Creator</div>
-      </div>
-
-      <div class="guests-stats">
-        <div class="gstat"><div class="n" id="primo-ep-count">770+</div><div class="l">Episodes</div></div>
-        <div class="gstat"><div class="n">9</div><div class="l">Sports</div></div>
-        <div class="gstat"><div class="n">Since '23</div><div class="l">Est.</div></div>
-      </div>
-
-      <div style="padding:0 16px 24px">
-        <p class="sec-label" style="margin-top:14px">About</p>
-        <p style="font-size:.78rem;color:rgba(255,255,255,.6);line-height:1.7;margin-bottom:14px">Hosts every episode — solo takes, news bites, recaps &amp; guest interviews. What began as a hobby project covering the Australian Open has grown into a global sports podcast spanning Tennis, Golf, Cricket, NFL, NBA, Soccer, F1 &amp; more.</p>
-        <div class="sport-chips" style="margin-bottom:20px">
-          <span class="sport-chip">🎾 Tennis</span><span class="sport-chip">⛳ Golf</span>
-          <span class="sport-chip">🏏 Cricket</span><span class="sport-chip">🏈 NFL</span>
-          <span class="sport-chip">🏀 NBA</span><span class="sport-chip">⚽ Soccer</span>
-          <span class="sport-chip">🏎 F1</span><span class="sport-chip">⚾ Baseball</span>
-          <span class="sport-chip">🚴 Cycling</span>
-        </div>
-
-        <p class="sec-label">Listen on</p>
-        <div class="links-list">
-          <a class="link-row" href="https://open.spotify.com/show/0rN6FI7HAsjcm7Y19FMo0J" target="_blank"><span class="link-dot" style="background:#1DB954"></span><span class="link-name">Spotify</span><span class="link-arrow">↗</span></a>
-          <a class="link-row" href="https://podcasts.apple.com/in/podcast/primosmusings/id1672851730" target="_blank"><span class="link-dot" style="background:#fc3c44"></span><span class="link-name">Apple Podcasts</span><span class="link-arrow">↗</span></a>
-          <a class="link-row" href="https://www.youtube.com/playlist?list=PL15rJes1kJmHmPAQm7FRzX5VqAXi1slvX" target="_blank"><span class="link-dot" style="background:#FF0000"></span><span class="link-name">YT Music</span><span class="link-arrow">↗</span></a>
-          <a class="link-row" href="https://www.youtube.com/@primosmusings" target="_blank"><span class="link-dot" style="background:#FF0000"></span><span class="link-name">YouTube Channel</span><span class="link-arrow">↗</span></a>
-          <a class="link-row" href="https://music.amazon.com/podcasts/26244d08-ef1b-430e-8e03-38f33efb7adb/primosmusings" target="_blank"><span class="link-dot" style="background:#FF9900"></span><span class="link-name">Amazon Music</span><span class="link-arrow">↗</span></a>
-          <a class="link-row" href="https://www.iheart.com/podcast/269-primosmusings-143372825/" target="_blank"><span class="link-dot" style="background:#C6002B"></span><span class="link-name">iHeart Radio</span><span class="link-arrow">↗</span></a>
-          <a class="link-row" href="https://pca.st/0y890ls4" target="_blank"><span class="link-dot" style="background:#f43e37"></span><span class="link-name">Pocket Casts</span><span class="link-arrow">↗</span></a>
-        </div>
-      </div>
     </section>
 
     <!-- ══ MORE ══════════════════════════════════════ -->
     <section id="page-more" class="page">
       <div id="more-menu">
-        <div class="more-item" onclick="showNewsletters('more')">
-          <div class="more-icon-wrap" style="background:rgba(232,170,48,.1)">📰</div>
-          <div><div class="more-item-lbl">Newsletters</div><div class="more-item-sub">News Bites, NFL Recap &amp; Preview</div></div>
-          <span class="more-chevron">›</span>
-        </div>
+        <div class="page-head"><h2 class="page-title">Menu</h2></div>
         <div class="more-item" onclick="showSub('about')">
           <div class="more-icon-wrap" style="background:rgba(26,115,232,.12)">👤</div>
           <div><div class="more-item-lbl">About Me</div><div class="more-item-sub">Who is Primo?</div></div>
@@ -1212,7 +1070,7 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;o
         </div>
         <div class="more-item" onclick="showSub('links')">
           <div class="more-icon-wrap" style="background:rgba(29,185,84,.1)">🔗</div>
-          <div><div class="more-item-lbl">Podcast Links</div><div class="more-item-sub">All 6 platforms</div></div>
+          <div><div class="more-item-lbl">Podcast Links</div><div class="more-item-sub">Spotify, Apple, Amazon, YouTube &amp; more</div></div>
           <span class="more-chevron">›</span>
         </div>
         <div class="more-item" onclick="showSub('contact')">
@@ -1610,11 +1468,14 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;o
   </div>
 
   <nav id="bottom-nav">
-    <button class="nav-btn active" data-tab="home"   onclick="switchTab('home',this)"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></button>
-    <button class="nav-btn"        data-tab="listen" onclick="switchTab('listen',this)"><span class="nav-icon">🎙</span><span class="nav-label">Listen</span></button>
-    <button class="nav-btn"        data-tab="guests" onclick="switchTab('guests',this)"><span class="nav-icon">👥</span><span class="nav-label">Guests</span></button>
-    <button class="nav-btn"        data-tab="primo"  onclick="switchTab('primo',this)"><span class="nav-icon">⭐</span><span class="nav-label">Primo</span></button>
-    <button class="nav-btn"        data-tab="more"   onclick="switchTab('more',this)"><span class="nav-icon">☰</span><span class="nav-label">More</span></button>
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home',this)">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><span class="nav-label">Today</span></button>
+    <button class="nav-btn" data-tab="listen" onclick="switchTab('listen',this)">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="nav-label">Episodes</span></button>
+    <button class="nav-btn" data-tab="daily" onclick="switchTab('daily',this)">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span><span class="nav-label">Bites</span></button>
+    <button class="nav-btn" data-tab="guests" onclick="switchTab('guests',this)">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg></span><span class="nav-label">Guests</span></button>
   </nav>
 </div>
 
@@ -1626,9 +1487,10 @@ function switchTab(tab, btn) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('page-' + tab).classList.add('active');
-  // Pages without their own tab button (Help, opened from More) light up More instead.
-  const navBtn = btn || document.querySelector(`[data-tab="${tab}"]`) || document.querySelector('[data-tab="more"]');
+  // Pages without a tab button (the menu, Help) light up none of the four tabs.
+  const navBtn = btn || document.querySelector(`.nav-btn[data-tab="${tab}"]`);
   if (navBtn) navBtn.classList.add('active');
+  if (tab === 'more') hideSub();  // the menu always opens on its list, not a sub-page
   document.getElementById('main').scrollTo(0,0);
   if (tab==='listen' && !epLoaded) loadEpisodes();
   if (tab==='daily' && !dailyLoaded) loadDailyTab();
@@ -1639,6 +1501,9 @@ function switchTab(tab, btn) {
 window.addEventListener('DOMContentLoaded', () => {
   const tab = new URLSearchParams(location.search).get('tab');
   if (tab && document.getElementById('page-'+tab)) switchTab(tab);
+  document.getElementById('today-date').textContent =
+    new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+  renderEpFilters();
   renderGuests();
   // preload episodes for home tab latest card
   if (!epLoaded) loadEpisodes();
@@ -1858,7 +1723,7 @@ function renderPodium() {
     <div class="podium-card ${pClass[i]}" onclick="scrollToGuest('${g.name}')">
       <div class="podium-medal">${medals[i]}</div>
       <div class="podium-avatar">${g.init}</div>
-      <div class="podium-name">${g.name.split(' ')[0]}</div>
+      <div class="podium-name">${g.name.replace(/^Dr\.?\s+/, '').split(' ')[0]}</div>
       <div class="podium-eps">${g.episodes.length} ep${g.episodes.length!==1?'s':''}</div>
     </div>`).join('');
 }
@@ -2021,47 +1886,60 @@ function toggleFaq(id) {
   document.getElementById(id).classList.toggle('open');
 }
 
-/* ── Episode view toggle (Recent ↔ By Sport) ─────────── */
-function switchEpView(view) {
-  document.getElementById('view-recent').style.display = view === 'recent' ? '' : 'none';
-  document.getElementById('view-sport').style.display  = view === 'sport'  ? '' : 'none';
-  document.getElementById('btn-recent').classList.toggle('active', view === 'recent');
-  document.getElementById('btn-sport').classList.toggle('active',  view === 'sport');
-  if (view === 'sport') {
-    // Default to NFL on first open; re-render with currently active chip
-    const active = document.querySelector('#sport-chip-bar .sport-chip.active');
-    filterSportEps(active ? active.textContent.replace(/^.\s*/,'') : 'NFL', active);
-  }
+/* ── Episodes tab: sport filters ─────────────────────
+   Filters the whole feed (all episodes, not just the latest 20) by words in the title.
+   A title can match more than one sport. */
+const EP_FILTERS = [
+  { name: 'All' },
+  { name: 'News Bites', test: /news\s*bites/ },
+  { name: 'NFL',        test: /\bnfl\b|super bowl|patriots|\bweek\s*\d+\s*:?\s*(recap|preview)/ },
+  { name: 'Tennis',     test: /tennis|wimbledon|\batp\b|\bwta\b|australian open|french open|roland garros/ },
+  { name: 'Golf',       test: /\bgolf\b|\bpga\b|\bliv\b|augusta|the masters|ryder cup/ },
+  { name: 'Cricket',    test: /cricket|\bipl\b|\bt20\b|\bicc\b|ashes/ },
+  { name: 'Soccer',     test: /soccer|fifa|world cup|premier league|champions league|\buefa\b|copa/ },
+  { name: 'F1',         test: /\bf1\b|formula/ },
+  { name: 'NBA',        test: /\bnba\b|celtics/ },
+  { name: 'College',    test: /college|\bcfp\b|ncaa|march madness/ },
+  { name: 'Cycling',    test: /cycling|\bmel\b/ },
+];
+const EP_PAGE_SIZE = 25;
+let epFilter = 'All';
+let epShown = EP_PAGE_SIZE;
+
+function renderEpFilters() {
+  const bar = document.getElementById('ep-filters');
+  if (!bar) return;
+  bar.innerHTML = EP_FILTERS.map(f =>
+    `<button class="ep-filter${f.name === epFilter ? ' active' : ''}" type="button" aria-pressed="${f.name === epFilter}" onclick="setEpFilter('${f.name}')">${f.name}</button>`
+  ).join('');
 }
 
-/* ── Filter and render sport episodes ────────────────── */
-let activeSport = 'NFL';
-function filterSportEps(sport, btn) {
-  activeSport = sport;
-  document.querySelectorAll('#sport-chip-bar .sport-chip').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  // Match each tagged episode to the RSS feed to get its exact air date
-  const feedByTitle = {};
-  loadedEpisodes.forEach(fe => { feedByTitle[fe.title.toLowerCase().trim()] = fe; });
-  const eps = TAGGED_EPISODES
-    .filter(e => e.tags.includes(sport))
-    .map(e => {
-      const feed = feedByTitle[e.title.toLowerCase().trim()];
-      return { ...e, ts: feed?.ts || 0, pub: feed?.pub || '' };
-    })
-    .sort((a, b) => (b.ts - a.ts) || (b.year - a.year));
-  const emoji = SPORT_EMOJI[sport] || '🎙';
-  document.getElementById('sport-ep-list').innerHTML = eps.length
-    ? eps.map(e => `
-        <a class="sport-ep-card" href="${e.url}" target="_blank" rel="noopener">
-          <div class="sport-ep-icon">${emoji}</div>
-          <div class="sport-ep-body">
-            <div class="sport-ep-title">${e.title}</div>
-            <div class="sport-ep-meta">${e.guests ? 'with ' + e.guests + ' &nbsp;·&nbsp; ' : ''}${e.pub || e.year}</div>
-          </div>
-          <div class="sport-ep-arrow">↗</div>
-        </a>`).join('')
-    : `<div class="ep-loading">No ${sport} episodes yet — check back soon.</div>`;
+function setEpFilter(name) {
+  epFilter = name;
+  epShown = EP_PAGE_SIZE;
+  renderEpFilters();
+  renderEpisodeList();
+}
+
+function filteredEpisodes() {
+  const filter = EP_FILTERS.find(f => f.name === epFilter);
+  if (!filter || !filter.test) return loadedEpisodes;
+  return loadedEpisodes.filter(ep => filter.test.test((ep.title || '').toLowerCase()));
+}
+
+function renderEpisodeList() {
+  const list = document.getElementById('ep-list');
+  if (!list) return;
+  const eps = filteredEpisodes();
+  list.innerHTML = eps.length
+    ? eps.slice(0, epShown).map(epRowHtml).join('')
+    : `<div class="ep-loading">No ${epFilter} episodes yet.</div>`;
+  document.getElementById('ep-more').hidden = eps.length <= epShown;
+}
+
+function showMoreEpisodes() {
+  epShown += EP_PAGE_SIZE;
+  renderEpisodeList();
 }
 
 /* ── Episode loader ──────────────────────────────── */
@@ -2171,7 +2049,6 @@ async function fetchEpisodeItems() {
 async function loadEpisodes() {
   epLoaded = true;
   const loading = document.getElementById('ep-loading');
-  const list    = document.getElementById('ep-list');
   const errEl   = document.getElementById('ep-error');
 
   // Show locally cached episodes immediately while fetching fresh ones
@@ -2179,7 +2056,7 @@ async function loadEpisodes() {
   if (cached) {
     loadedEpisodes = cached;
     loading.style.display = 'none';
-    list.innerHTML = loadedEpisodes.map(ep => renderEpCard(ep)).join('');
+    renderEpisodeList();
     updateHomeLatest();
   }
 
@@ -2193,9 +2070,9 @@ async function loadEpisodes() {
       const stat  = document.getElementById('ep-count-stat');
       const badge = document.getElementById('ep-count-badge');
       const browse= document.getElementById('ep-count-browse');
-      const primo = document.getElementById('primo-ep-count');
+      const head  = document.getElementById('ep-count-head');
       if (stat)  stat.textContent  = countLabel;
-      if (primo) primo.textContent = countLabel;
+      if (head)  head.textContent  = countLabel;
       if (badge) badge.textContent = countLabel + ' episodes';
       if (browse)browse.textContent= 'Browse all ' + countLabel + ' episodes';
     }
@@ -2219,8 +2096,8 @@ async function loadEpisodes() {
     })));
 
     loading.style.display = 'none';
-    // Render only the 20 most recent in the UI — full list is on Spotify
-    list.innerHTML = loadedEpisodes.slice(0, 20).map(ep => renderEpCard(ep)).join('');
+    // Shows 25 at a time; "Show more" and the sport filters cover the whole feed
+    renderEpisodeList();
     updateHomeLatest();
   } catch(e) {
     if (!cached) {
@@ -2231,46 +2108,68 @@ async function loadEpisodes() {
   epFetchDone = true;  // fresh feed finished (or failed); the Daily tab waits for this
 }
 
+// "00:48:28" or "48:28" → "48 min". Under a minute rounds up to "1 min".
+function fmtDur(dur) {
+  const parts = String(dur || '').split(':').map(Number);
+  if (!parts.length || parts.some(isNaN)) return '';
+  let secs = 0;
+  parts.forEach(p => { secs = secs * 60 + p; });
+  if (!secs) return '';
+  const mins = Math.max(1, Math.round(secs / 60));
+  return mins >= 60 ? Math.floor(mins / 60) + ' hr ' + (mins % 60) + ' min' : mins + ' min';
+}
+
+// The guest on an episode, if one is tagged (from the Guests list).
+function guestForEpisode(title) {
+  const t = (title || '').toLowerCase().trim();
+  const guest = GUESTS.find(g => g.episodes.some(e => e.title.toLowerCase().trim() === t));
+  return guest ? guest.name : '';
+}
+
+function escHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// Today: the newest episode as the big card, plus the next few in "Recent".
 function updateHomeLatest() {
   if (!loadedEpisodes.length) return;
   const ep = loadedEpisodes[0];
+  const sport = sportFromTitle(ep.title);
+  const guest = guestForEpisode(ep.title);
+  document.getElementById('home-latest-tag').textContent =
+    ['New', sport, fmtDur(ep.dur)].filter(Boolean).join(' · ');
   document.getElementById('home-latest-title').textContent = ep.title;
-  document.getElementById('home-latest-title').style.color = '';
-  document.getElementById('home-latest-title').style.fontSize = '';
-  document.getElementById('home-latest-title').style.fontWeight = '';
-  document.getElementById('home-latest-date').textContent = ep.pub;
-  document.getElementById('home-latest-desc').textContent = ep.desc ? ep.desc + '…' : '';
-  const link = spotifyLink(ep.link, ep.title);
+  document.getElementById('home-latest-date').textContent =
+    [ep.pub, guest ? 'with ' + guest : ''].filter(Boolean).join(' · ');
   const latestLink = document.getElementById('home-latest-link');
-  latestLink.href = link;
+  latestLink.href = spotifyLink(ep.link, ep.title);
   latestLink.dataset.audio = ep.audio || '';
   latestLink.dataset.eptitle = ep.title || '';
-  document.getElementById('home-latest-platforms').innerHTML = platformLinksHtml(ep);
-  document.getElementById('home-latest-card').onclick = null;
+  document.getElementById('home-latest-apps').dataset.eptitle = ep.title || '';
+  document.getElementById('home-recent').innerHTML = loadedEpisodes.slice(1, 5).map(epRowHtml).join('');
   showLatestEpisodeNewsletter(ep);
 }
 
-function renderEpCard(ep) {
-  let guestName = null;
-  GUESTS.forEach(g => g.episodes.forEach(gep => {
-    if (ep.title.toLowerCase().trim() === gep.title.toLowerCase().trim()) guestName = g.name;
-  }));
-  const tag = guestName
-    ? `<span class="ep-host-tag tag-guest">👥 ${guestName}</span>`
-    : `<span class="ep-host-tag tag-primo">🎙 Primo (Sri)</span>`;
-  return `<div class="ep-card">
-    <div class="ep-card-top"><span class="ep-num">Ep ${ep.num}</span><span class="ep-dur">${ep.dur?'⏱ '+ep.dur:''}</span></div>
-    <div class="ep-title">${ep.title}</div>
-    <div class="ep-meta-row">${tag}<span class="ep-date">${ep.pub}</span></div>
-    ${ep.desc?`<div class="ep-desc">${ep.desc}…</div>`:''}
-    <a class="btn-ep-play" href="${spotifyLink(ep.link, ep.title)}" target="_blank" data-audio="${escAttr(ep.audio)}" data-eptitle="${escAttr(ep.title)}" onclick="return playEpisode(this)">
-      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Play
+// One compact episode row: title, details, "listen on" button, play button.
+function epRowHtml(ep) {
+  const guest = guestForEpisode(ep.title);
+  const details = [ep.pub, fmtDur(ep.dur)].filter(Boolean).join(' · ');
+  const title = escAttr(ep.title);
+  return `<div class="ep-row2">
+    <div class="ep-row2-main">
+      <div class="ep-row2-title">${escHtml(ep.title)}</div>
+      <div class="ep-row2-meta">${escHtml(details)}${guest ? ` · <span class="guest">with ${escHtml(guest)}</span>` : ''}</div>
+    </div>
+    <button class="ep-row2-more" type="button" aria-label="Listen on another app" data-eptitle="${title}" onclick="openListenSheet(this.dataset.eptitle)">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+    </button>
+    <a class="ep-row2-play" href="${escAttr(spotifyLink(ep.link, ep.title))}" target="_blank" aria-label="Play" data-audio="${escAttr(ep.audio)}" data-eptitle="${title}" onclick="return playEpisode(this)">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
     </a>
-    ${platformLinksHtml(ep)}
   </div>`;
 }
 
-/* ── Per-episode streaming platform links ───────────
+/* ── "Listen on your app" sheet ─────────────────────
    Spotify: search by title (shows the episode first).
    Apple: the exact episode, looked up from Apple's free
    lookup service (latest 200 episodes). Everyone else
@@ -2278,24 +2177,38 @@ function renderEpCard(ep) {
    where the newest episode is at the top. */
 const APPLE_SHOW_URL = 'https://podcasts.apple.com/us/podcast/primosmusings/id1672851730';
 const PLATFORMS = [
-  { key:'spotify', name:'Spotify',      color:'#1DB954' },
-  { key:'apple',   name:'Apple',        color:'#fc3c44', url: APPLE_SHOW_URL },
-  { key:'amazon',  name:'Amazon',       color:'#FF9900', url:'https://music.amazon.com/podcasts/26244d08-ef1b-430e-8e03-38f33efb7adb/primosmusings' },
-  { key:'youtube', name:'YT Music',     color:'#FF0000', url:'https://music.youtube.com/playlist?list=PL15rJes1kJmHmPAQm7FRzX5VqAXi1slvX' },
-  { key:'iheart',  name:'iHeart',       color:'#C6002B', url:'https://www.iheart.com/podcast/269-primosmusings-143372825/' },
-  { key:'pocket',  name:'Pocket Casts', color:'#F43E37', url:'https://pocketcasts.com/podcast/primosmusings/f8647a40-1307-013c-f5e2-0acc26574db2' },
+  { key:'spotify', name:'Spotify',        color:'#1DB954' },
+  { key:'apple',   name:'Apple Podcasts', color:'#fc3c44', url: APPLE_SHOW_URL },
+  { key:'amazon',  name:'Amazon Music',   color:'#FF9900', url:'https://music.amazon.com/podcasts/26244d08-ef1b-430e-8e03-38f33efb7adb/primosmusings' },
+  { key:'youtube', name:'YouTube Music',  color:'#FF0000', url:'https://music.youtube.com/playlist?list=PL15rJes1kJmHmPAQm7FRzX5VqAXi1slvX' },
+  { key:'iheart',  name:'iHeart Radio',   color:'#e0204a', url:'https://www.iheart.com/podcast/269-primosmusings-143372825/' },
+  { key:'pocket',  name:'Pocket Casts',   color:'#F43E37', url:'https://pocketcasts.com/podcast/primosmusings/f8647a40-1307-013c-f5e2-0acc26574db2' },
 ];
 let appleEpisodeUrls = {};   // lowercase title → exact Apple episode link
+let sheetOpener = null;      // the button that opened the sheet, to return focus to it
 
-function platformLinksHtml(ep) {
-  const chips = PLATFORMS.map(p => {
+function openListenSheet(title) {
+  const ep = loadedEpisodes.find(e => e.title === title) || { title: title || '', link: '' };
+  document.getElementById('sheet-ep').textContent = ep.title;
+  document.getElementById('sheet-apps').innerHTML = PLATFORMS.map(p => {
     let href = p.url;
     if (p.key === 'spotify') href = spotifyLink(ep.link, ep.title);
     if (p.key === 'apple') href = appleEpisodeUrls[(ep.title || '').toLowerCase().trim()] || APPLE_SHOW_URL;
-    return `<a class="pl-chip pl-${p.key}" href="${escAttr(href)}" target="_blank" rel="noopener" data-eptitle="${escAttr(ep.title)}"><span class="pl-dot" style="background:${p.color}"></span>${p.name}</a>`;
+    return `<a class="sheet-app" href="${escAttr(href)}" target="_blank" rel="noopener"><span class="sheet-dot" style="background:${p.color}"></span>${p.name}</a>`;
   }).join('');
-  return `<div class="ep-platforms"><span class="ep-platforms-label">Also on</span>${chips}</div>`;
+  sheetOpener = document.activeElement;
+  document.getElementById('listen-sheet').hidden = false;
+  document.querySelector('#listen-sheet .sheet-app').focus();
 }
+
+function closeListenSheet() {
+  document.getElementById('listen-sheet').hidden = true;
+  if (sheetOpener && sheetOpener.focus) sheetOpener.focus();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !document.getElementById('listen-sheet').hidden) closeListenSheet();
+});
 
 async function loadAppleEpisodeLinks() {
   try {
@@ -2306,12 +2219,7 @@ async function loadAppleEpisodeLinks() {
         appleEpisodeUrls[r.trackName.toLowerCase().trim()] = r.trackViewUrl.replace(/[?&]uo=\d+/, '');
       }
     });
-    // Upgrade any Apple chips already on screen from the show page to the exact episode
-    document.querySelectorAll('a.pl-apple').forEach(a => {
-      const exact = appleEpisodeUrls[(a.dataset.eptitle || '').toLowerCase().trim()];
-      if (exact) a.href = exact;
-    });
-  } catch (e) { /* non-fatal: Apple chips keep the show link */ }
+  } catch (e) { /* non-fatal: the Apple button opens the show instead */ }
 }
 loadAppleEpisodeLinks();
 
@@ -2546,33 +2454,13 @@ function playEpisode(el) {
    All-time total is a manual figure Sri updates periodically —
    Spotify's own totals aren't available via any public API.
    The top-5 list below it is live, pulled from in-app play counts. */
-const MANUAL_TOTAL_PLAYS = 11970;
-const MANUAL_TOTAL_DATE  = '2026-11-16';
+const MANUAL_TOTAL_PLAYS = 12627;
+const MANUAL_TOTAL_DATE  = '2026-12-12';
 
+// Shown in the "About the show" line at the bottom of Today.
+// (In-app play counts still go to Firestore playStats; admin's Top Played reads them.)
 function loadTrending() {
   document.getElementById('trend-total-n').textContent = MANUAL_TOTAL_PLAYS.toLocaleString();
-  document.getElementById('trend-total-date').textContent =
-    new Date(MANUAL_TOTAL_DATE).toLocaleDateString('en-US', {month:'short', day:'numeric'});
-
-  const list = document.getElementById('trend-list');
-  try {
-    if (typeof firebase === 'undefined' || !firebase.firestore) throw new Error('no firebase');
-    firebase.firestore().collection('playStats').orderBy('count', 'desc').limit(5).get()
-      .then(snap => {
-        if (snap.empty) { list.innerHTML = '<span style="color:var(--muted);font-size:.78rem">No plays yet — be the first to hit Play!</span>'; return; }
-        list.innerHTML = snap.docs.map((doc, i) => {
-          const d = doc.data();
-          return `<div class="trend-row" onclick="playEpisode({dataset:{eptitle:${JSON.stringify(d.title)},audio:''}})">
-            <span class="trend-rank">${i+1}</span>
-            <span class="trend-title">${d.title}</span>
-            <span class="trend-count">${(d.count||0).toLocaleString()} plays</span>
-          </div>`;
-        }).join('');
-      })
-      .catch(() => { list.innerHTML = '<span style="color:var(--muted);font-size:.78rem">Stats unavailable.</span>'; });
-  } catch (e) {
-    list.innerHTML = '<span style="color:var(--muted);font-size:.78rem">Stats unavailable.</span>';
-  }
 }
 
 /* ── Newsletters: News Bites, NFL Recap, NFL Preview ─
@@ -2679,15 +2567,9 @@ function episodeMatchesNewsletter(ep, issue) {
   return daysApart <= (issue.kind === 'daily' ? 0 : 3);
 }
 
-// The Newsletters page has no tab-bar button. It opens from Home ("See the newsletter",
-// the newsletter card) or from More, keeps that tab lit, and "‹ Back" returns there.
-let newsReturnTab = 'home';
-function showNewsletters(fromTab) {
-  newsReturnTab = fromTab === 'more' ? 'more' : 'home';
-  switchTab('daily', document.querySelector(`[data-tab="${newsReturnTab}"]`));
-}
-function leaveNewsletters() {
-  switchTab(newsReturnTab);
+// The Newsletters page is the Bites tab. Today's "See the newsletter" and Bite card open it too.
+function showNewsletters() {
+  switchTab('daily');
 }
 
 // Opens the Newsletters page and scrolls to that newsletter's image.
@@ -2710,71 +2592,24 @@ function newsletterButtons(issue) {
   ];
 }
 
-// Same green Listen Now button as the Latest Episode card; plays in the mini player.
-function listenNowLink(ep) {
-  const button = document.createElement('button');
-  button.className = 'btn-play-now';
-  button.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Listen Now';
-  return dailyEl('a', {
-    href: spotifyLink(ep.link, ep.title), target: '_blank', style: 'text-decoration:none',
-    'data-audio': ep.audio || '', 'data-eptitle': ep.title || '',
-    onclick: e => { if (playEpisode(e.currentTarget) === false) e.preventDefault(); },
-  }, button);
-}
-
-function renderAlsoTodayCard(ep, issue) {
-  return dailyEl('div', { class: 'latest-card also-today' },
-    dailyEl('div', { style: 'display:flex;align-items:center;margin-bottom:8px' },
-      dailyEl('div', { class: 'lc-badge' }, dailyEl('div', { class: 'lc-dot' }), dailyEl('span', { class: 'lc-label' }, 'Also today')),
-      dailyEl('span', { class: 'lc-date' }, ep.pub || '')),
-    dailyEl('h3', {}, ep.title),
-    ep.desc ? dailyEl('p', {}, ep.desc + '…') : null,
-    listenNowLink(ep),
-    issue ? dailyEl('div', { class: 'lc-news' }, ...newsletterButtons(issue)) : null
-  );
-}
-
-// The other episodes from the same Eastern day as `ep` (newest first, at most two).
-function sameDayEpisodes(ep) {
-  const day = ep && ep.ts ? dailyEtDate(ep.ts) : '';
-  if (!day) return [];
-  return loadedEpisodes.slice(1, 15).filter(o => o.ts && dailyEtDate(o.ts) === day).slice(0, 2);
-}
-
-// Home: the Latest Episode card gets its newsletter's buttons. Every other episode from the
-// same day (say News Bites plus an NFL Recap) gets its own "Also today" card, with its
-// newsletter's buttons once that newsletter is published.
+// Today: the big episode card gets its newsletter's buttons ("See the newsletter", "Read on
+// Substack") when it has a matching newsletter. The Bite card below then hides, so the same
+// newsletter isn't shown twice. Today's other episodes are in the Recent list.
 async function showLatestEpisodeNewsletter(ep) {
   const box = document.getElementById('home-latest-news');
-  const more = document.getElementById('home-more-episodes');
-  if (!box || !more) return;
-  // Show today's other episodes straight away. Their newsletter buttons follow once the
-  // newsletters load, which can take several seconds on a slow connection.
-  const others = sameDayEpisodes(ep);
-  more.replaceChildren(...others.map(o => renderAlsoTodayCard(o, null)));
-
+  if (!box) return;
   const issues = await getNewsletters();
   if (loadedEpisodes[0] !== ep) return;  // a fresher episode list arrived meanwhile
 
-  const linked = [];
   const issue = issues.find(i => episodeMatchesNewsletter(ep, i)) || null;
   if (issue) {
-    linked.push(issue);
     box.replaceChildren(...newsletterButtons(issue));
     box.hidden = false;
   } else {
     box.hidden = true;
     box.replaceChildren();
   }
-
-  more.replaceChildren(...others.map(other => {
-    let match = issues.find(i => episodeMatchesNewsletter(other, i)) || null;
-    if (match && linked.some(l => l.kind === match.kind)) match = null;  // already shown above
-    if (match) linked.push(match);
-    return renderAlsoTodayCard(other, match);
-  }));
-
-  linkedIssues = linked;
+  linkedIssues = issue ? [issue] : [];
   syncHomeNewsCard();
 }
 
@@ -3284,6 +3119,8 @@ async function loadFirestoreTags() {
     console.error('[Firestore] loadFirestoreTags failed:', e);
   }
   renderGuests();
+  // Redraw the episode rows so newly tagged guests show ("with …") on Today and Episodes.
+  if (loadedEpisodes.length) { renderEpisodeList(); updateHomeLatest(); }
 }
 </script>
 </body>
