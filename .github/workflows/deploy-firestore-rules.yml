@@ -1,0 +1,25 @@
+name: Deploy Firestore rules
+
+# Manual only. Run it from GitHub → Actions → Deploy Firestore rules → Run workflow.
+# It does not run on push. Hosting still deploys from deploy.yml.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Install Firebase CLI
+        run: npm install -g firebase-tools@13
+
+      - name: Deploy Firestore rules
+        run: firebase deploy --only firestore:rules --project primosmusings-b47f7
