@@ -1,4 +1,4 @@
-const CACHE_NAME = 'primosmusings-v70';
+const CACHE_NAME = 'primosmusings-v71';
 const STATIC_ASSETS = [
   '/icon-192.png',
   '/icon-512.png',
@@ -82,9 +82,10 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // analytics.js holds the GA measurement ID. Network-first so pasting a
-  // new ID isn't stuck on the cache-first rule used for images below.
-  if (url.pathname === '/analytics.js') {
+  // analytics.js holds the GA measurement ID. sports.js is the sport list.
+  // Network-first so a new line in either file isn't stuck on the cache-first
+  // rule used for images below.
+  if (url.pathname === '/analytics.js' || url.pathname === '/sports.js') {
     event.respondWith(networkFirst(event.request, 4000));
     return;
   }

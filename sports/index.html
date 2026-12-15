@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sport series | Primosmusings</title>
+<meta name="description" content="Multi-episode sport series from Primosmusings: golf, cricket, F1 and tennis.">
+<link rel="canonical" id="canonical" href="https://primosmusings.web.app/sports/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Primosmusings">
+<meta property="og:title" id="og-title" content="Sport series">
+<meta property="og:description" content="Multi-episode sport series from Primosmusings, the global sports podcast by Sri Srinivasan (Primo).">
+<meta property="og:url" id="og-url" content="https://primosmusings.web.app/sports/">
+<meta property="og:image" content="https://primosmusings.web.app/icon-512.png">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{
+  --bg:#000;--card:#141414;--card2:#1e1e1e;--border:#282828;
+  --muted:#888;--text:#f0f0f0;--blue2:#4d9ef7;--gold:#e8aa30;--green:#1DB954;
+  --radius:14px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--text);line-height:1.5;
+  font-family:-apple-system,'SF Pro Display','Segoe UI',Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--blue2)}
+[hidden]{display:none!important}
+.wrap{
+  max-width:560px;margin:0 auto;
+  padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(48px + env(safe-area-inset-bottom,0px));
+}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.back{font-size:.8rem;font-weight:600;text-decoration:none}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none}
+.brand img{width:28px;height:28px;border-radius:7px}
+.brand span{font-size:.7rem;font-weight:800;letter-spacing:.06em;color:#fff}
+.eyebrow{font-size:.65rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+h1{font-size:1.6rem;font-weight:800;line-height:1.15;margin:4px 0 18px;text-wrap:balance}
+.series{margin-top:8px}
+.series + .series{margin-top:28px}
+.series h2{font-size:1.05rem;font-weight:800;margin-bottom:12px}
+.ep + .ep{margin-top:26px;padding-top:22px;border-top:1px solid var(--border)}
+.ep-kicker{font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.ep-date{font-size:.85rem;color:var(--muted)}
+.headline{font-size:.95rem;color:#fff;line-height:1.45;margin:8px 0 14px;text-wrap:pretty}
+.ep-img{display:block;width:100%;height:auto;border-radius:var(--radius);border:1px solid var(--border);background:var(--card)}
+.listen{
+  background:linear-gradient(135deg,#051830 0%,#0a1f35 100%);
+  border:1px solid rgba(29,185,84,.25);border-radius:var(--radius);
+  padding:14px;margin:14px 0 0;
+}
+.listen-label{font-size:.62rem;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.08em}
+.listen-title{font-size:.88rem;font-weight:700;color:#fff;line-height:1.35;margin:4px 0 10px}
+.listen audio{display:block;width:100%;height:40px;margin-top:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  border-radius:20px;padding:8px 14px;
+  font-size:.78rem;font-weight:700;font-family:inherit;
+  text-decoration:none;cursor:pointer;border:1px solid #333;
+  background:var(--card2);color:#fff;
+}
+.btn-play{background:var(--green);color:#000;border-color:transparent}
+.btn-substack{background:rgba(255,103,25,.12);color:#ff8a4c;border-color:rgba(255,103,25,.35)}
+.hubs{display:flex;flex-direction:column;gap:10px}
+.hubs a{font-weight:700;text-decoration:none}
+.state{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px 16px;text-align:center;color:var(--muted);font-size:.88rem;
+}
+.state .btn{margin-top:12px}
+footer{margin-top:32px;font-size:.72rem;color:#666;text-align:center}
+a:focus-visible,button:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+</style>
+<script src="/analytics.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+  <div class="topbar">
+    <a class="back" href="/">‹ Primosmusings app</a>
+    <a class="brand" href="/" aria-label="Primosmusings home"><img src="/logo.jpg" alt=""><span>PRIMOSMUSINGS</span></a>
+  </div>
+  <div class="eyebrow" id="eyebrow">Sport series</div>
+  <h1 id="page-title">Sport series</h1>
+  <section id="issues" aria-live="polite">
+    <div class="state">Loading…</div>
+  </section>
+  <footer>Series from <a href="/">Primosmusings</a>, the global sports podcast by Sri Srinivasan (Primo).</footer>
+</main>
+<script src="/sports.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:            "AIzaSyCL_ROFX3JzviTBJ4plAFFjvoCDzCheZ1E",
+  authDomain:        "primosmusings-b47f7.firebaseapp.com",
+  projectId:         "primosmusings-b47f7",
+  storageBucket:     "primosmusings-b47f7.firebasestorage.app",
+  messagingSenderId: "60238815621",
+  appId:             "1:60238815621:web:ff7c622820f162cf6864ec"
+});
+
+// /golf/, /cricket/, /f1/ and /tennis/ are rewrites to this page (firebase.json).
+// /sports/ is this folder's own address and lists the sports.
+const SITE = 'https://primosmusings.web.app';
+const RSS_URL = 'https://primosmusings-rss.primosmusings.workers.dev/';
+const APP = 'https://primosmusings.web.app/';
+const issuesEl = document.getElementById('issues');
+
+function sportFromPath() {
+  const path = location.pathname.endsWith('/') ? location.pathname : location.pathname + '/';
+  return (typeof SPORT_SERIES === 'undefined' ? [] : SPORT_SERIES).find(s => s.path === path) || null;
+}
+
+function el(tag, attrs, ...kids) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs || {})) {
+    if (value == null || value === false) continue;
+    if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+    else node.setAttribute(key, value);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) node.append(kid);
+  return node;
+}
+
+function prettyDate(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-US', {
+    weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC'
+  });
+}
+
+function safeLink(url) {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : '';
+  } catch (e) {
+    return '';
+  }
+}
+
+function isEpisode(data, sportId) {
+  return data && data.sport === sportId
+    && typeof data.series === 'string' && data.series.trim()
+    && Number.isFinite(Number(data.episodeNumber))
+    && typeof data.headline === 'string' && data.headline.trim()
+    && /^\d{4}-\d{2}-\d{2}$/.test(data.date || '');
+}
+
+function groupBySeries(episodes) {
+  const groups = new Map();
+  for (const ep of episodes) {
+    const name = ep.series.trim();
+    if (!groups.has(name)) groups.set(name, []);
+    groups.get(name).push(ep);
+  }
+  const list = [...groups.entries()].map(([name, eps]) => {
+    const rank = ep => Number.isFinite(Number(ep.order)) ? Number(ep.order) : Number(ep.episodeNumber) || 0;
+    eps.sort((a, b) => (rank(a) - rank(b)) || (Number(a.episodeNumber) - Number(b.episodeNumber)) || a.date.localeCompare(b.date));
+    return { name, episodes: eps };
+  });
+  list.sort((a, b) => a.episodes[0].date.localeCompare(b.episodes[0].date) || a.name.localeCompare(b.name));
+  return list;
+}
+
+function showState(message, withRetry) {
+  issuesEl.replaceChildren(el('div', { class: 'state' },
+    el('p', {}, message),
+    withRetry ? el('button', { class: 'btn', type: 'button', onclick: () => location.reload() }, 'Try again') : null
+  ));
+}
+
+function setPageText(sport) {
+  const title = sport ? sport.name : 'Sport series';
+  const url = SITE + (sport ? sport.path : '/sports/');
+  document.getElementById('eyebrow').textContent = sport ? 'Multi-episode series' : 'Sport series';
+  document.getElementById('page-title').textContent = title;
+  document.title = `${title} | Primosmusings`;
+  document.getElementById('canonical').setAttribute('href', url);
+  document.getElementById('og-url').setAttribute('content', url);
+  document.getElementById('og-title').setAttribute('content', title);
+}
+
+async function loadFeed() {
+  try {
+    const res = await fetch(RSS_URL, { signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
+    if (!res.ok) return [];
+    const doc = new DOMParser().parseFromString(await res.text(), 'text/xml');
+    return [...doc.querySelectorAll('item')].map(item => ({
+      title: (item.querySelector('title')?.textContent || '').trim(),
+      audio: item.querySelector('enclosure')?.getAttribute('url') || '',
+    }));
+  } catch (e) {
+    return [];
+  }
+}
+
+// A feed episode belongs to this series entry when the title names the series
+// and the episode number ("Episode 5", "Ep. 5", "Part 5").
+function feedMatch(feed, ep) {
+  const series = ep.series.trim().toLowerCase();
+  const n = Number(ep.episodeNumber);
+  const num = new RegExp(`\\b(?:episode|ep\\.?|part)\\s*${n}\\b`, 'i');
+  return feed.find(item => {
+    const title = item.title || '';
+    return title.toLowerCase().includes(series) && num.test(title) && item.audio;
+  }) || null;
+}
+
+function renderPlay(ep, match) {
+  if (!match) {
+    return el('div', { class: 'listen' },
+      el('div', { class: 'listen-label' }, '🎧 The episode'),
+      el('p', { class: 'listen-title' }, 'The episode is not in the feed yet.'),
+      el('div', { class: 'actions' },
+        el('a', { class: 'btn', href: APP }, 'Open the app')
+      )
+    );
+  }
+  const audio = el('audio', { controls: '', preload: 'none', src: match.audio }, 'Your browser cannot play this audio.');
+  return el('div', { class: 'listen' },
+    el('div', { class: 'listen-label' }, '🎧 The episode'),
+    el('p', { class: 'listen-title' }, match.title),
+    el('button', { class: 'btn btn-play', type: 'button', onclick: () => { audio.play(); } }, '▶ Play episode'),
+    audio
+  );
+}
+
+function renderEpisode(ep, match) {
+  const link = safeLink(ep.link || '');
+  const n = Number(ep.episodeNumber);
+  return el('article', { class: 'ep', id: 'ep-' + ep.id },
+    el('div', { class: 'ep-kicker' }, 'Episode ' + n),
+    el('div', { class: 'ep-date' }, prettyDate(ep.date)),
+    el('p', { class: 'headline' }, ep.headline.trim()),
+    el('div', { class: 'state', id: 'img-' + ep.id }, 'Loading image…'),
+    renderPlay(ep, match),
+    link ? el('div', { class: 'actions' },
+      el('a', { class: 'btn btn-substack', href: link, target: '_blank', rel: 'noopener' }, 'Read on Substack →')
+    ) : null
+  );
+}
+
+function showImage(ep, image) {
+  const spot = document.getElementById('img-' + ep.id);
+  if (!spot) return;
+  const n = Number(ep.episodeNumber);
+  spot.replaceWith(image
+    ? el('img', {
+        class: 'ep-img', src: image, decoding: 'async', alt: `${ep.series}, episode ${n}: ${ep.headline.trim()}`,
+      })
+    : el('div', { class: 'state' }, "This episode's image is missing."));
+}
+
+function renderHub() {
+  setPageText(null);
+  issuesEl.replaceChildren(el('div', { class: 'hubs' },
+    ...(typeof SPORT_SERIES === 'undefined' ? [] : SPORT_SERIES).map(s =>
+      el('a', { href: s.path }, s.label)
+    )
+  ));
+}
+
+async function main() {
+  const sport = sportFromPath();
+  if (!sport) { renderHub(); return; }
+  setPageText(sport);
+  let episodes = [];
+  try {
+    const snap = await firebase.firestore().collection('sportEpisodes').get();
+    episodes = snap.docs
+      .map(doc => ({ id: doc.id, ...doc.data() }))
+      .filter(ep => isEpisode(ep, sport.id));
+  } catch (e) {
+    showState("Couldn't load this series. Check your connection and try again.", true);
+    return;
+  }
+  if (!episodes.length) {
+    showState(`No ${sport.name} episodes yet.`, false);
+    return;
+  }
+  const feed = await loadFeed();
+  const groups = groupBySeries(episodes);
+  issuesEl.replaceChildren(...groups.map(group =>
+    el('section', { class: 'series' },
+      el('h2', {}, group.name),
+      ...group.episodes.map(ep => renderEpisode(ep, feedMatch(feed, ep)))
+    )
+  ));
+  await Promise.all(episodes.map(async ep => {
+    let image = '';
+    try {
+      const snap = await firebase.firestore().collection('sportEpisodeImages').doc(ep.id).get();
+      if (snap.exists) image = snap.data().image || '';
+    } catch (e) { /* missing-image note */ }
+    showImage(ep, image);
+  }));
+}
+
+main();
+</script>
+</body>
+</html>

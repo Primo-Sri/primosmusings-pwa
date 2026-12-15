@@ -4,6 +4,9 @@ All notable changes to the app are recorded here. Most recent first.
 
 ---
 
+## v71 — 2026-12-15
+- **Sport series: Golf, Cricket, F1 and Tennis.** Admin → Bites has a Sport series form under the newsletters. Adding an episode keeps every episode. Each sport with at least one episode gets a card on the Bites tab and a page (`/golf/`, `/cricket/`, `/f1/`, `/tennis/`) that lists the series in order. News Bites, NFL Recap, NFL Preview and College & Other Sports still keep only their latest issue.
+
 ## v70 — 2026-12-15
 - **Fourth newsletter: College & Other Sports.** In admin → Bites, "Which newsletter?" now includes College & Other Sports (college football, golf, tennis, chess and similar one-offs), alongside News Bites, NFL Recap and NFL Preview. It keeps only its latest issue, the same way the other three do, in `newsletters/collegeOther` and `newsletterImages/collegeOther`. The app shows it on Today and in Bites with its own label, and the share page is `/college/`. News Bites, NFL Recap and NFL Preview are unchanged.
 

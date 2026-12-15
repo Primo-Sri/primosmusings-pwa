@@ -395,6 +395,13 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;o
   padding:22px 16px;text-align:center;color:var(--muted);font-size:.85rem;
 }
 .dt-state .dt-btn{margin-top:12px}
+.sport-card{
+  display:block;text-decoration:none;color:inherit;margin-top:22px;padding:14px;
+  border-radius:var(--radius);background:var(--card);border:1px solid rgba(232,170,48,.3);
+}
+.sport-card .dt-kind{margin-bottom:6px}
+.sport-card p{font-size:.9rem;font-weight:700;color:#fff;margin:0 0 8px;line-height:1.35}
+.sport-card span{font-size:.75rem;font-weight:700;color:var(--blue2)}
 
 /* Today: the newest episode, big */
 .hero-card{
@@ -984,6 +991,7 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;o
       <div class="dt-eyebrow">Primosmusings newsletters</div>
       <h2 class="dt-title">Newsletters</h2>
       <div id="dt-issue" aria-live="polite"><div class="dt-skeleton" role="img" aria-label="Loading the issue"></div></div>
+      <div id="dt-sports"></div>
     </section>
 
     <!-- ══ EPISODES (tab id stays "listen" so old ?tab=listen links still work) ══ -->
@@ -1479,6 +1487,7 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;o
   </nav>
 </div>
 
+<script src="/sports.js"></script>
 <script>
 /* ── Tab navigation ──────────────────────────────── */
 let epLoaded = false;
@@ -1494,6 +1503,7 @@ function switchTab(tab, btn) {
   document.getElementById('main').scrollTo(0,0);
   if (tab==='listen' && !epLoaded) loadEpisodes();
   if (tab==='daily' && !dailyLoaded) loadDailyTab();
+  if (tab==='daily') loadSportSeriesCards();
   history.replaceState(null,'','?tab='+tab);
 }
 
@@ -2801,6 +2811,43 @@ async function loadDailyTab() {
   const daily = newsIssues.find(i => i.kind === 'daily');
   if (daily) fillDailyListen(daily);
   newsIssues.filter(i => i.kind !== 'daily').forEach(i => fillNflPlay(i));
+}
+
+/* ── Sport series cards on the Bites tab ─────────────
+   One card per sport that has episodes (Golf, Cricket, F1, Tennis).
+   The list itself is the /golf/ (and so on) page. An empty sport stays hidden.
+   Loaded apart from the newsletters, so a series can't change how those render. */
+let sportCardsLoaded = false;
+
+function sportSeriesSummary(episodes) {
+  const names = [...new Set(episodes.map(ep => (ep.series || '').trim()).filter(Boolean))];
+  const count = episodes.length === 1 ? '1 episode' : episodes.length + ' episodes';
+  return (names.length ? names.join(', ') + ' · ' : '') + count;
+}
+
+async function loadSportSeriesCards() {
+  const box = document.getElementById('dt-sports');
+  if (!box || sportCardsLoaded || typeof SPORT_SERIES === 'undefined') return;
+  if (typeof firebase === 'undefined' || !firebase.firestore) return;
+  try {
+    const snap = await firebase.firestore().collection('sportEpisodes').get();
+    const episodes = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    sportCardsLoaded = true;
+    box.replaceChildren();
+    for (const sport of SPORT_SERIES) {
+      const mine = episodes.filter(ep => ep.sport === sport.id
+        && typeof ep.series === 'string' && ep.series.trim()
+        && Number.isFinite(Number(ep.episodeNumber)));
+      if (!mine.length) continue;
+      box.append(dailyEl('a', { class: 'sport-card', href: sport.path },
+        dailyEl('div', { class: 'dt-kind' }, sport.label),
+        dailyEl('p', {}, sportSeriesSummary(mine)),
+        dailyEl('span', {}, 'See the episodes →')
+      ));
+    }
+  } catch (e) {
+    sportCardsLoaded = false;  // rules not deployed yet, or offline: try again next time
+  }
 }
 
 /* ── Polls (Home tab) ────────────────────────────────

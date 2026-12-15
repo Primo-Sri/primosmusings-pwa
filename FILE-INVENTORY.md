@@ -23,7 +23,7 @@
 | `README.md` | How to turn on Google Analytics and where to read the numbers | Oct 2026 |
 | `sw.js` | Service worker — caching strategy, push notifications | May 2026 |
 | `manifest.json` | PWA manifest — app name, icons, shortcuts, theme color | — |
-| `firebase.json` | Firebase Hosting config — deploy target; `no-cache` for sw.js and for every page (`.html` and folder addresses) so people always get the latest version; and rewrites so `/nfl/` and `/college/` serve the newsletter page | Dec 2026 |
+| `firebase.json` | Firebase Hosting config — deploy target; `no-cache` for sw.js and for every page (`.html` and folder addresses) so people always get the latest version; rewrites so `/nfl/` and `/college/` serve the newsletter page, and `/golf/`, `/cricket/`, `/f1/` and `/tennis/` serve the series page | Dec 2026 |
 | `.firebaserc` | Firebase project binding — links to `primosmusings-b47f7` | — |
 | `logo.jpg` | Podcast logo image used in header | — |
 | `icon-192.png` | App icon 192×192 (Android home screen, notification badge) | — |
@@ -35,6 +35,8 @@
 | `scripts/generate-episodes.mjs` | Rebuilds `episodes/` and `sitemap.xml` from the podcast RSS feed. Run by the nightly job, not by hand. Refuses to run if the feed returns fewer episodes than we have pages | Oct 2026 |
 | `.github/workflows/daily-seo-refresh.yml` | Nightly job (~10 PM ET): rebuilds the SEO pages, and if any changed, commits them to `master` and deploys. Has a "Run workflow" button in GitHub → Actions | Oct 2026 |
 | `daily/index.html` | Newsletter page. At `/daily/` it shows the News Bites newsletter (with that day's episode player). At `/nfl/` (via the firebase.json rewrite) it shows the NFL Recap and NFL Preview. At `/college/` it shows College & Other Sports. Reads Firestore `newsletters/{daily, nflRecap, nflPreview, collegeOther}` (date, headline, Substack link) and `newsletterImages/{…}` (the image), which are published from admin.html. Only the latest issue of each is kept | Dec 2026 |
+| `sports.js` | The list of multi-episode sports (Golf, Cricket, F1, Tennis). One new line here adds a sport to the admin form, the Bites cards and the series page | Dec 2026 |
+| `sports/index.html` | Series page. `/golf/`, `/cricket/`, `/f1/` and `/tennis/` are rewrites to this file. Lists every episode of that sport, grouped by series, in order. Reads `sportEpisodes` and `sportEpisodeImages`, published from admin.html. Adding an episode does not replace the others | Dec 2026 |
 | `sitemap.xml` | Lists the home page, `/episodes/` and every episode page for search engines. Rewritten by the generator | Oct 2026 |
 | `robots.txt` | Lets search engines crawl everything and points them to the sitemap | Oct 2026 |
 | `google0e92640586a1d1a5.html` | Google Search Console ownership check. Do not delete or Search Console loses access | Oct 2026 |

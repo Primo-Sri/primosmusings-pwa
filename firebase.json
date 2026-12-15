@@ -27,7 +27,15 @@
         { "source": "/nfl", "destination": "/daily/index.html" },
         { "source": "/nfl/", "destination": "/daily/index.html" },
         { "source": "/college", "destination": "/daily/index.html" },
-        { "source": "/college/", "destination": "/daily/index.html" }
+        { "source": "/college/", "destination": "/daily/index.html" },
+        { "source": "/golf", "destination": "/sports/index.html" },
+        { "source": "/golf/", "destination": "/sports/index.html" },
+        { "source": "/cricket", "destination": "/sports/index.html" },
+        { "source": "/cricket/", "destination": "/sports/index.html" },
+        { "source": "/f1", "destination": "/sports/index.html" },
+        { "source": "/f1/", "destination": "/sports/index.html" },
+        { "source": "/tennis", "destination": "/sports/index.html" },
+        { "source": "/tennis/", "destination": "/sports/index.html" }
       ]
     }
   ],

@@ -151,6 +151,7 @@ main.views { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(var(--nav-
 
 /* Text fields (outlined) */
 .bite-box input[type=text], .bite-box input[type=date], .bite-box input[type=url],
+.bite-box input[type=number], .bite-box select,
 .bite-box input[type=datetime-local], .ep-body input[type=text] {
   width: 100%; background: transparent; border: 1px solid var(--outline);
   border-radius: 8px; color: var(--on-surface); font-size: 1rem;
@@ -204,11 +205,13 @@ main.views { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(var(--nav-
 .bite-actions { display: flex; gap: 8px; margin-top: 20px; }
 
 /* Status + preview */
-#bite-preview {
+#bite-preview, #sport-preview {
   display: block; width: 100%; max-height: 380px; margin-top: 12px;
   object-fit: contain; object-position: top; border-radius: 12px; background: var(--surface);
 }
-#bite-preview[hidden] { display: none; }
+#bite-preview[hidden], #sport-preview[hidden], #sport-cancel[hidden] { display: none; }
+.series-note { color: var(--on-surface-variant); font-size: .875rem; line-height: 1.5; margin: 0 0 4px; }
+.series-title { font-size: 1.05rem; font-weight: 500; margin: 0 0 8px; }
 .bite-info   { font-size: .75rem; color: var(--on-surface-variant); margin-top: 6px; min-height: 18px; }
 .bite-status { font-size: .85rem; margin-top: 12px; min-height: 20px; line-height: 1.45; }
 .bite-status.ok  { color: var(--success); }
@@ -342,6 +345,42 @@ main.views { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(var(--nav-
 
         <div id="bite-recent"></div>
       </div>
+
+      <div class="bite-box" id="sport-series-box">
+        <h2 class="series-title">Sport series</h2>
+        <p class="series-note">Add an episode to Golf, Cricket, F1 or Tennis. This adds to the list. It does not replace the other episodes, or any newsletter.</p>
+
+        <label for="sport-pick">Sport</label>
+        <select id="sport-pick"></select>
+
+        <label for="sport-series">Series</label>
+        <input type="text" id="sport-series" maxlength="80" placeholder="LIV Golf">
+
+        <label for="sport-number">Episode number</label>
+        <input type="number" id="sport-number" min="1" max="99" step="1" value="1">
+
+        <label>Episode image</label>
+        <input type="file" id="sport-file" accept="image/*" style="display:none" onchange="pickSportImage()">
+        <button class="srt-btn" type="button" onclick="document.getElementById('sport-file').click()"><span class="ms" aria-hidden="true">add_photo_alternate</span> Choose image</button>
+        <img id="sport-preview" alt="Preview of the chosen episode image" hidden>
+        <div class="bite-info" id="sport-info"></div>
+
+        <label for="sport-headline">One-line headline</label>
+        <input type="text" id="sport-headline" maxlength="160" placeholder="LIV's impact on the PGA Tour">
+
+        <label for="sport-link">Substack article link (optional)</label>
+        <input type="url" id="sport-link" inputmode="url" autocomplete="off" placeholder="Paste the article link from Substack">
+
+        <label for="sport-date">Episode date</label>
+        <input type="date" id="sport-date">
+
+        <div class="bite-actions">
+          <button class="save-btn" id="sport-publish" type="button" onclick="publishSportEpisode()">Add episode</button>
+          <button class="tonal-btn" id="sport-cancel" type="button" onclick="cancelSportEdit()" hidden>Cancel</button>
+        </div>
+        <div class="bite-status" id="sport-status" role="status"></div>
+        <div id="sport-list"></div>
+      </div>
     </section>
 
     <!-- Polls -->
@@ -440,6 +479,7 @@ if (!firebase.apps.length) {
 }
 </script>
 
+<script src="/sports.js"></script>
 <script>
 const RSS_URL  = 'https://primosmusings-rss.primosmusings.workers.dev/';
 const PROXIES  = [
@@ -500,6 +540,7 @@ async function loadAdminData() {
   if (typeof firebase === 'undefined') { loadRSS(); return; }
 
   initNewsletters();
+  initSportSeries();
   initPolls();
   loadPlayStats();
 
@@ -1064,6 +1105,247 @@ async function removeBite(kind, date) {
     loadBiteRecent();
   } catch (e) {
     setBiteStatus('✗ Remove failed: ' + ((e && e.message) || 'unknown error.'), 'err');
+  }
+}
+
+// ── Sport series (Golf, Cricket, F1, Tennis) ────────────────────────────
+// Unlike the newsletters above, a series keeps every episode. Adding one does
+// not replace the others. The list of sports lives in sports.js.
+//   sportEpisodes/{id}       series, number, headline, date, Substack link
+//   sportEpisodeImages/{id}  the image, same shrinking as a newsletter
+let sportEditing = null;   // the episode being edited, or null when adding
+let sportImage = null;     // a newly chosen image; separate from the newsletter image
+let sportKeepImage = false;
+let sportRows = [];
+
+function setSportStatus(text, tone) {
+  const el = document.getElementById('sport-status');
+  el.className = 'bite-status ' + (tone || '');
+  el.textContent = text;
+}
+
+function selectedSport() {
+  if (typeof SPORT_SERIES === 'undefined') return null;
+  const id = document.getElementById('sport-pick').value;
+  return SPORT_SERIES.find(s => s.id === id) || null;
+}
+
+function initSportSeries() {
+  const sel = document.getElementById('sport-pick');
+  const dateEl = document.getElementById('sport-date');
+  sel.replaceChildren();
+  if (typeof SPORT_SERIES === 'undefined') {
+    setSportStatus('Sport list failed to load.', 'err');
+    return;
+  }
+  for (const sport of SPORT_SERIES) {
+    const opt = document.createElement('option');
+    opt.value = sport.id;
+    opt.textContent = sport.label;
+    sel.append(opt);
+  }
+  if (!dateEl.value) dateEl.value = localToday();
+  loadSportList();
+}
+
+async function pickSportImage() {
+  const file = document.getElementById('sport-file').files[0];
+  const info = document.getElementById('sport-info');
+  const preview = document.getElementById('sport-preview');
+  sportImage = null;
+  preview.hidden = true;
+  setSportStatus('');
+  if (!file) { info.textContent = sportKeepImage ? 'Keeping the current image.' : ''; return; }
+  info.textContent = 'Preparing image…';
+  try {
+    sportImage = await shrinkImage(file);
+    sportKeepImage = false;
+    preview.src = sportImage.dataUrl;
+    preview.hidden = false;
+    const kb = Math.round(sportImage.dataUrl.length * 0.75 / 1024);
+    info.textContent = `Ready: ${sportImage.width}×${sportImage.height}, ${kb} KB (was ${Math.round(file.size / 1024)} KB)`;
+  } catch (e) {
+    info.textContent = '✗ ' + e.message;
+  }
+}
+
+function resetSportForm(nextNumber) {
+  sportEditing = null;
+  sportImage = null;
+  sportKeepImage = false;
+  document.getElementById('sport-file').value = '';
+  document.getElementById('sport-preview').hidden = true;
+  document.getElementById('sport-info').textContent = '';
+  document.getElementById('sport-headline').value = '';
+  document.getElementById('sport-link').value = '';
+  document.getElementById('sport-number').value = nextNumber ? String(nextNumber) : '1';
+  document.getElementById('sport-publish').textContent = 'Add episode';
+  document.getElementById('sport-cancel').hidden = true;
+}
+
+function cancelSportEdit() {
+  const sport = selectedSport();
+  const series = document.getElementById('sport-series').value.trim();
+  resetSportForm(1);
+  setSportStatus('');
+  if (sport) document.getElementById('sport-pick').value = sport.id;
+  document.getElementById('sport-series').value = series;
+}
+
+async function publishSportEpisode() {
+  const btn = document.getElementById('sport-publish');
+  const sport = selectedSport();
+  const series = document.getElementById('sport-series').value.trim();
+  const number = Number(document.getElementById('sport-number').value);
+  const headline = document.getElementById('sport-headline').value.trim();
+  const link = cleanLink(document.getElementById('sport-link').value.trim());
+  const date = document.getElementById('sport-date').value;
+  if (!sport) { setSportStatus('Pick a sport.', 'err'); return; }
+  if (!series) { setSportStatus('Name the series first. For example, LIV Golf.', 'err'); return; }
+  if (!Number.isInteger(number) || number < 1 || number > 99) { setSportStatus('Episode number has to be from 1 to 99.', 'err'); return; }
+  if (!sportImage && !sportKeepImage) { setSportStatus('Choose the episode image first.', 'err'); return; }
+  if (!headline) { setSportStatus('Add the one-line headline first.', 'err'); return; }
+  if (link === null) { setSportStatus("That Substack link doesn't look right. Paste the full link, starting with https://", 'err'); return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { setSportStatus('Pick the episode date.', 'err'); return; }
+
+  const fs = firebase.firestore();
+  const id = sportEditing ? sportEditing.id : fs.collection('sportEpisodes').doc().id;
+  btn.disabled = true;
+  btn.textContent = sportEditing ? 'Saving…' : 'Adding…';
+  try {
+    const now = firebase.firestore.FieldValue.serverTimestamp();
+    const data = {
+      sport: sport.id, series, episodeNumber: number, order: number,
+      headline, link, date, updatedAt: now,
+    };
+    const width = sportImage ? sportImage.width : sportEditing && sportEditing.width;
+    const height = sportImage ? sportImage.height : sportEditing && sportEditing.height;
+    if (width) data.width = width;
+    if (height) data.height = height;
+    const batch = fs.batch();
+    batch.set(fs.collection('sportEpisodes').doc(id), data);
+    if (sportImage) {
+      batch.set(fs.collection('sportEpisodeImages').doc(id), { image: sportImage.dataUrl, updatedAt: now });
+    }
+    await batch.commit();
+    const verb = sportEditing ? 'Saved' : 'Added';
+    setSportStatus(`✓ ${verb} ${sport.name} “${series}” episode ${number}. The others are still there.`, 'ok');
+    const next = sportEditing ? 1 : number + 1;
+    const keepSeries = series;
+    resetSportForm(next);
+    document.getElementById('sport-pick').value = sport.id;
+    document.getElementById('sport-series').value = keepSeries;
+    loadSportList();
+  } catch (e) {
+    const why = e && e.code === 'permission-denied'
+      ? "the database rule for sport series isn't deployed yet."
+      : (e && e.message) || 'unknown error.';
+    setSportStatus('✗ Save failed: ' + why, 'err');
+    btn.textContent = sportEditing ? 'Save changes' : 'Add episode';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function loadSportList() {
+  const box = document.getElementById('sport-list');
+  if (typeof SPORT_SERIES === 'undefined') return;
+  try {
+    const snap = await firebase.firestore().collection('sportEpisodes').get();
+    sportRows = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+      .filter(ep => SPORT_SERIES.some(s => s.id === ep.sport));
+    box.replaceChildren();
+    for (const sport of SPORT_SERIES) {
+      const mine = sportRows
+        .filter(ep => ep.sport === sport.id)
+        .sort((a, b) => (Number(a.order) - Number(b.order)) || (Number(a.episodeNumber) - Number(b.episodeNumber)) || String(a.date || '').localeCompare(String(b.date || '')));
+      const title = document.createElement('p');
+      title.className = 'bite-recent-title';
+      title.textContent = sport.label;
+      box.append(title);
+      if (!mine.length) {
+        const empty = document.createElement('p');
+        empty.className = 'series-note';
+        empty.textContent = 'No episodes yet.';
+        box.append(empty);
+        continue;
+      }
+      for (const ep of mine) {
+        const row = document.createElement('div');
+        row.className = 'bite-row';
+        const label = document.createElement('span');
+        label.className = 'd';
+        label.textContent = `${ep.series || sport.name} · Episode ${ep.episodeNumber}${ep.date ? ' · ' + biteDateLabel(ep.date) : ''}`;
+        const head = document.createElement('span');
+        head.className = 'h';
+        head.textContent = ep.headline || '';
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.textContent = 'Edit';
+        edit.onclick = () => editSportEpisode(ep);
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = 'Remove';
+        remove.onclick = () => removeSportEpisode(ep);
+        row.append(label, head, edit, remove);
+        box.append(row);
+      }
+    }
+  } catch (e) {
+    box.replaceChildren();
+  }
+}
+
+async function editSportEpisode(ep) {
+  sportEditing = ep;
+  sportImage = null;
+  sportKeepImage = false;
+  document.getElementById('sport-pick').value = ep.sport;
+  document.getElementById('sport-series').value = ep.series || '';
+  document.getElementById('sport-number').value = String(ep.episodeNumber || 1);
+  document.getElementById('sport-headline').value = ep.headline || '';
+  document.getElementById('sport-link').value = ep.link || '';
+  document.getElementById('sport-date').value = /^\d{4}-\d{2}-\d{2}$/.test(ep.date || '') ? ep.date : localToday();
+  document.getElementById('sport-file').value = '';
+  document.getElementById('sport-publish').textContent = 'Save changes';
+  document.getElementById('sport-cancel').hidden = false;
+  const preview = document.getElementById('sport-preview');
+  const info = document.getElementById('sport-info');
+  preview.hidden = true;
+  info.textContent = 'Loading the current image…';
+  try {
+    const snap = await firebase.firestore().collection('sportEpisodeImages').doc(ep.id).get();
+    const image = snap.exists && snap.data().image;
+    if (image) {
+      preview.src = image;
+      preview.hidden = false;
+      sportKeepImage = true;
+      info.textContent = 'Keeping the current image. Choose a new one to replace it.';
+    } else {
+      info.textContent = 'This episode has no image yet. Choose one.';
+    }
+  } catch (e) {
+    info.textContent = 'Could not load the current image. Choose one to replace it.';
+  }
+  document.getElementById('sport-series-box').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setSportStatus(`Editing ${ep.series || ''} episode ${ep.episodeNumber}. Saving changes this episode only.`, '');
+}
+
+async function removeSportEpisode(ep) {
+  const sport = (typeof SPORT_SERIES === 'undefined' ? [] : SPORT_SERIES).find(s => s.id === ep.sport);
+  const name = sport ? sport.name : 'this';
+  if (!confirm(`Remove ${name} “${ep.series || 'series'}” episode ${ep.episodeNumber}? It disappears from the app and the site. This can't be undone.`)) return;
+  try {
+    const fs = firebase.firestore();
+    const batch = fs.batch();
+    batch.delete(fs.collection('sportEpisodes').doc(ep.id));
+    batch.delete(fs.collection('sportEpisodeImages').doc(ep.id));
+    await batch.commit();
+    if (sportEditing && sportEditing.id === ep.id) resetSportForm(1);
+    setSportStatus(`Removed episode ${ep.episodeNumber}.`, '');
+    loadSportList();
+  } catch (e) {
+    setSportStatus('✗ Remove failed: ' + ((e && e.message) || 'unknown error.'), 'err');
   }
 }
 
