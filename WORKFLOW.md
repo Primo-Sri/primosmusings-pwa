@@ -234,6 +234,28 @@ Good to know:
 
 ---
 
+## Sport series — Golf, Cricket, F1, Tennis
+
+A series keeps every episode. Adding one does not replace the others, and it does not touch News Bites, NFL Recap, NFL Preview or College & Other Sports.
+
+| Sport | Public page |
+|---|---|
+| ⛳ **Golf** | primosmusings.web.app/golf/ |
+| 🏏 **Cricket** | primosmusings.web.app/cricket/ |
+| 🏎 **F1** | primosmusings.web.app/f1/ |
+| 🎾 **Tennis** | primosmusings.web.app/tennis/ |
+
+To add an episode:
+1. Open **admin.html** and sign in. Stay on **Bites** and scroll to **Sport series**.
+2. Pick the **sport**, name the **series** (for example LIV Golf), set the **episode number**, choose the **image**, type the **headline**, paste the **Substack link** if you have one, check the **date**, and tap **Add episode**.
+3. The new episode is added to the list. Edit changes that one episode. Remove asks you to confirm first.
+
+The Bites tab shows a card for each sport that has at least one episode. The card links to that sport's page, which lists every episode in order, with Play and Read on Substack.
+
+Play finds the episode in the podcast feed when the title contains the series name and the episode number, such as "LIV Golf" and "Episode 5".
+
+A new sport later is one line in `sports.js`, plus its address in `firebase.json`.
+
 ## SEO Pages — Automatic, Nothing To Do
 
 Every episode has its own page at `primosmusings.web.app/episodes/`, so Google can find it.
@@ -266,6 +288,7 @@ Good to know:
 |---|---|---|
 | Any new episode (SEO pages) | Nothing — built automatically every night (~10 PM ET) | Don't run the generator or `firebase deploy` by hand |
 | Newsletter (News Bites / NFL Recap / NFL Preview / College & Other Sports) | Nothing — publish in admin.html → Newsletters | Live instantly at /daily/, /nfl/, or /college/ |
+| Sport series episode (Golf, Cricket, F1, Tennis) | Nothing — add in admin.html → Bites → Sport series | Adds to the list at /golf/, /cricket/, /f1/ or /tennis/. Does not replace other episodes |
 | Poll for a big event | Nothing — create in admin.html → Polls | Live instantly on Home; gone 2 days after closing |
 | New guest | `index.html` (count) · `sw.js` | Tag in admin.html — guest appears automatically |
 | Returning guest | `index.html` (count) · `sw.js` | Tag in admin.html to add the new episode |

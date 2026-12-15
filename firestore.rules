@@ -52,6 +52,19 @@ service cloud.firestore {
       allow write: if request.auth != null;
     }
 
+    // Sport series (Golf, Cricket, F1, Tennis). Many episodes at once.
+    // Anyone can read. Only a signed-in admin can add, edit or remove.
+    // sportEpisodes = series, number, headline, date, link.
+    // sportEpisodeImages = the image.
+    match /sportEpisodes/{doc} {
+      allow read:  if true;
+      allow write: if request.auth != null;
+    }
+    match /sportEpisodeImages/{doc} {
+      allow read:  if true;
+      allow write: if request.auth != null;
+    }
+
     // Polls — anyone can read. Only the signed-in admin creates, edits or removes them.
     // A listener can only add ONE vote at a time: nothing but `counts` may change,
     // exactly one existing answer goes up by exactly 1, and only while voting is open.

@@ -430,6 +430,7 @@ ${jsonLd(pageLd)}
     <h1>All episodes (${rows.length})</h1>
     <p>${escapeHtml(description)} Tap any title for the show notes and a player.</p>
     <p class="hubs">Newsletters: <a href="/daily/">Primos News Bites</a> · <a href="/nfl/">NFL Recap &amp; Preview</a> · <a href="/college/">College &amp; Other Sports</a></p>
+    <p class="hubs">Series: <a href="/golf/">Golf</a> · <a href="/cricket/">Cricket</a> · <a href="/f1/">F1</a> · <a href="/tennis/">Tennis</a></p>
     <ul>
 ${list}
     </ul>
@@ -518,6 +519,10 @@ async function main() {
     `  <url>\n    <loc>${SITE}/daily/</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.8</priority>\n  </url>`,
     `  <url>\n    <loc>${SITE}/nfl/</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>`,
     `  <url>\n    <loc>${SITE}/college/</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>`,
+    `  <url>\n    <loc>${SITE}/golf/</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>`,
+    `  <url>\n    <loc>${SITE}/cricket/</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>`,
+    `  <url>\n    <loc>${SITE}/f1/</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>`,
+    `  <url>\n    <loc>${SITE}/tennis/</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>`,
     ...rows.map(
       (r) =>
         `  <url>\n    <loc>${SITE}/episodes/${r.slug}.html</loc>\n    <lastmod>${r.lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>`
@@ -528,7 +533,7 @@ async function main() {
   fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap, 'utf8');
 
   console.log(`Wrote ${rows.length} episode pages + index → ${OUT_DIR}`);
-  console.log(`Updated sitemap.xml (${rows.length + 5} URLs)`);
+  console.log(`Updated sitemap.xml (${rows.length + 9} URLs)`);
 }
 
 main().catch((e) => {
