@@ -3,7 +3,7 @@
 > **SEO episode pages update themselves every night.** You don't do anything for them.
 > See **SEO Pages — Automatic, Nothing To Do** near the bottom.
 >
-> **Newsletters (News Bites, NFL Recap, NFL Preview):** publish them from your phone in admin.html. See **Newsletters**.
+> **Newsletters (News Bites, NFL Recap, NFL Preview, College & Other Sports):** publish them from your phone in admin.html. See **Newsletters**.
 >
 > **Polls (NFL, golf, tennis):** create them in admin.html. See **Polls**.
 >
@@ -182,9 +182,9 @@ Claude will update the count and bump the cache. Push to deploy.
 
 ---
 
-## Newsletters — News Bites, NFL Recap, NFL Preview
+## Newsletters — News Bites, NFL Recap, NFL Preview, College & Other Sports
 
-You have three newsletters. Each is one image plus one Substack article, and each keeps only its
+You have four newsletters. Each is one image plus one Substack article, and each keeps only its
 latest issue:
 
 | Newsletter | When | Public page |
@@ -192,9 +192,11 @@ latest issue:
 | 📰 **News Bites** | Every day | primosmusings.web.app/daily/ |
 | 🏈 **NFL Recap** (the Aftermath) | Recap days | primosmusings.web.app/nfl/ |
 | 🏈 **NFL Preview** | Preview days | primosmusings.web.app/nfl/ |
+| 🏟️ **College & Other Sports** | College football, golf, tennis, chess and similar one-offs | primosmusings.web.app/college/ |
 
 **Publishing one replaces only that newsletter's previous issue.** The others are never touched.
 A normal day is one publish (News Bites). An NFL day is one more for each NFL newsletter.
+A college, golf, tennis, or chess one-off is one more for College & Other Sports.
 
 To publish (do it once per newsletter):
 1. **Save the image from Grok.** Phone: press and hold the image → Save to Photos. PC: download it.
@@ -210,23 +212,24 @@ Good to know:
 - **The Substack link** becomes a "Read on Substack →" button. Copy the article's link from Substack (Share → Copy link). It must start with `https://`.
 - **News Bites links its episode itself.** It gets a player for that day's News Bites episode, found by publish date. If the newsletter goes up before the episode, the player appears on its own once the episode is in the feed.
 - **Made a mistake?** Publish again with the same newsletter picked. It replaces what's live. Or under **Live now** in admin, tap **Remove** next to that newsletter (can't be undone).
-- An old NFL Preview stays up until you publish the next one or tap **Remove**.
+- An old NFL Preview, or an old College & Other Sports issue, stays up until you publish the next one of that same newsletter or tap **Remove**.
 - The image is shrunk automatically (admin shows the before and after size) so it loads fast.
 - **In the app (since v69):** newsletters have their own **Bites** tab, which lists every newsletter that's live, News Bites first with its Play button. On **Today**, the big episode card carries its newsletter's buttons (**📰 See the newsletter**, which opens the Bites tab at that image, and **Read on Substack →**). Below it, a **Bite card** shows the newest newsletter, unless the big card already links that same one. Today's other episodes are in the **Recent** list under it.
-- **Share links:** `/daily/` for News Bites and `/nfl/` for the NFL ones, so people without the app can read them.
-- **Episodes and newsletters link to each other in the app, automatically.** When the newest episode has a matching newsletter, the big card on **Today** gets **📰 See the newsletter** (opens its image in Bites) and **Read on Substack →**. Each NFL card in Bites gets a **▶ Play episode** button. Matching is by title and date:
+- **Share links:** `/daily/` for News Bites, `/nfl/` for the NFL ones, and `/college/` for College & Other Sports, so people without the app can read them.
+- **Episodes and newsletters link to each other in the app, automatically.** When the newest episode has a matching newsletter, the big card on **Today** gets **📰 See the newsletter** (opens its image in Bites) and **Read on Substack →**. Each newsletter card in Bites other than News Bites gets a **▶ Play episode** button. Matching is by title and date:
   - an episode with "News Bites" in the title ↔ the News Bites newsletter on the **same day**
   - "Recap" with "NFL" **or** a week number ("Week 7") in the title ↔ the NFL Recap, **within 3 days**
   - "Preview" with "NFL" **or** a week number in the title ↔ the NFL Preview, **within 3 days**
+  - a title about college football, CFP, golf, tennis, or chess ↔ College & Other Sports, **within 3 days**, unless the title already matched News Bites or NFL above
 
   So keep "Recap"/"Preview" and either "NFL" or "Week N" in NFL titles ("2026-27 Week 7 Recap : …" works).
-  A title that names another sport ("French Open Tennis Week 1 Recap") is *not* treated as NFL.
+  A title that names another sport ("French Open Tennis Week 1 Recap") is *not* treated as NFL. A college football, golf, tennis, or chess title that is not a News Bites or NFL episode links to College & Other Sports. Put "college football", "CFP", "golf", "tennis", or "chess" in that episode's title.
 - **In Spotify for Creators** (the episode description), paste the links so listeners on Spotify and Apple can find them. Podcast apps can't show the image itself, so link to the page that shows it:
   ```
   📰 Read the full recap: <paste the Substack article link>
   🖼 See the newsletter: primosmusings.web.app/nfl/
   ```
-  For a News Bites episode, use `primosmusings.web.app/daily/` instead.
+  For a News Bites episode, use `primosmusings.web.app/daily/` instead. For a College & Other Sports episode, use `primosmusings.web.app/college/`.
 - Help lives in **More → Help & FAQ**.
 
 ---
@@ -262,7 +265,7 @@ Good to know:
 | What changed | Files to update | Also do |
 |---|---|---|
 | Any new episode (SEO pages) | Nothing — built automatically every night (~10 PM ET) | Don't run the generator or `firebase deploy` by hand |
-| Newsletter (News Bites / NFL Recap / NFL Preview) | Nothing — publish in admin.html → Newsletters | Live instantly at /daily/ or /nfl/ |
+| Newsletter (News Bites / NFL Recap / NFL Preview / College & Other Sports) | Nothing — publish in admin.html → Newsletters | Live instantly at /daily/, /nfl/, or /college/ |
 | Poll for a big event | Nothing — create in admin.html → Polls | Live instantly on Home; gone 2 days after closing |
 | New guest | `index.html` (count) · `sw.js` | Tag in admin.html — guest appears automatically |
 | Returning guest | `index.html` (count) · `sw.js` | Tag in admin.html to add the new episode |

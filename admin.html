@@ -221,11 +221,11 @@ main.views { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(var(--nav-
   color: var(--primary); margin: 24px 0 4px; padding-top: 16px; border-top: 1px solid var(--outline-variant);
 }
 .bite-row {
-  display: flex; align-items: center; gap: 12px; min-height: 56px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 56px;
   padding: 8px 0; border-bottom: 1px solid var(--outline-variant); font-size: .85rem;
 }
 .bite-row:last-child { border-bottom: none; }
-.bite-row .d { color: var(--primary); font-weight: 500; white-space: nowrap; min-width: 58px; font-size: .8rem; }
+.bite-row .d { flex: 1 0 100%; color: var(--primary); font-weight: 500; font-size: .8rem; }
 .bite-row .h { flex: 1; color: var(--on-surface); line-height: 1.4; min-width: 0; }
 .bite-row a, .bite-row button {
   font-size: .8rem; font-weight: 500; white-space: nowrap; background: transparent; cursor: pointer;
@@ -315,6 +315,7 @@ main.views { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(var(--nav-
           <label class="kind-pill"><input type="radio" name="bite-kind" value="daily" checked> 📰 News Bites</label>
           <label class="kind-pill"><input type="radio" name="bite-kind" value="nflRecap"> 🏈 NFL Recap</label>
           <label class="kind-pill"><input type="radio" name="bite-kind" value="nflPreview"> 🏈 NFL Preview</label>
+          <label class="kind-pill"><input type="radio" name="bite-kind" value="collegeOther"> 🏟️ College &amp; Other Sports</label>
         </div>
 
         <label>Newsletter image</label>
@@ -841,16 +842,17 @@ async function uploadTranscript(idx) {
     statusEl.textContent = '✗ Failed: ' + e.message;
   }
 }
-// ── Newsletters (News Bites, NFL Recap, NFL Preview) ────────────────────
+// ── Newsletters (News Bites, NFL Recap, NFL Preview, College & Other Sports)
 // Each newsletter keeps only its latest issue, in two Firestore docs named after it:
 //   newsletters/{kind}       small: date, headline, Substack link (Home card + pages read these)
 //   newsletterImages/{kind}  big: the shrunken image as a data URL
 // Publishing overwrites that newsletter's two docs, so the others are never touched.
 // Images live in Firestore (not Firebase Storage) so no paid plan is needed.
 const NEWSLETTERS = {
-  daily:      { name: 'News Bites',  page: '/daily/' },
-  nflRecap:   { name: 'NFL Recap',   page: '/nfl/' },
-  nflPreview: { name: 'NFL Preview', page: '/nfl/' },
+  daily:        { name: 'News Bites',              page: '/daily/' },
+  nflRecap:     { name: 'NFL Recap',               page: '/nfl/' },
+  nflPreview:   { name: 'NFL Preview',             page: '/nfl/' },
+  collegeOther: { name: 'College & Other Sports',  page: '/college/' },
 };
 const BITE_MAX_CHARS = 700000;  // a Firestore doc maxes out at 1 MB, so stay well under
 let biteImage = null;           // { dataUrl, width, height } once an image is chosen

@@ -120,6 +120,8 @@ async function fetchAppleLinks() {
 // Matches the app's names: News Bites, NFL Preview, NFL Recap; everything else is Sports.
 // Titles don't always say "NFL" ("2026-27 Week 7 Recap"), so a numbered week counts too,
 // unless the title names another sport ("French Open Tennis Week 1 Recap").
+// College & Other Sports is a newsletter published from admin, not an episode-page category,
+// so college, golf, tennis and chess episodes stay under Sports here.
 function categoryOf(title) {
   const t = String(title || '');
   if (/news\s*bites/i.test(t)) return 'Primos News Bites';
@@ -427,7 +429,7 @@ ${jsonLd(pageLd)}
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <span aria-current="page">Episodes</span></nav>
     <h1>All episodes (${rows.length})</h1>
     <p>${escapeHtml(description)} Tap any title for the show notes and a player.</p>
-    <p class="hubs">Newsletters: <a href="/daily/">Primos News Bites</a> · <a href="/nfl/">NFL Recap &amp; Preview</a></p>
+    <p class="hubs">Newsletters: <a href="/daily/">Primos News Bites</a> · <a href="/nfl/">NFL Recap &amp; Preview</a> · <a href="/college/">College &amp; Other Sports</a></p>
     <ul>
 ${list}
     </ul>
@@ -515,6 +517,7 @@ async function main() {
     `  <url>\n    <loc>${SITE}/episodes/</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.9</priority>\n  </url>`,
     `  <url>\n    <loc>${SITE}/daily/</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.8</priority>\n  </url>`,
     `  <url>\n    <loc>${SITE}/nfl/</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>`,
+    `  <url>\n    <loc>${SITE}/college/</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>`,
     ...rows.map(
       (r) =>
         `  <url>\n    <loc>${SITE}/episodes/${r.slug}.html</loc>\n    <lastmod>${r.lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>`
@@ -525,7 +528,7 @@ async function main() {
   fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap, 'utf8');
 
   console.log(`Wrote ${rows.length} episode pages + index → ${OUT_DIR}`);
-  console.log(`Updated sitemap.xml (${rows.length + 4} URLs)`);
+  console.log(`Updated sitemap.xml (${rows.length + 5} URLs)`);
 }
 
 main().catch((e) => {

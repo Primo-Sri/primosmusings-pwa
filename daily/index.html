@@ -122,9 +122,10 @@ firebase.initializeApp({
   appId:             "1:60238815621:web:ff7c622820f162cf6864ec"
 });
 
-// This one page serves two addresses (firebase.json sends /nfl/ here too):
-//   /daily/  the News Bites newsletter
-//   /nfl/    the NFL Recap and NFL Preview
+// This one page serves three addresses (firebase.json sends /nfl/ and /college/ here too):
+//   /daily/    the News Bites newsletter
+//   /nfl/      the NFL Recap and NFL Preview
+//   /college/  College & Other Sports (one latest issue: college football, golf, tennis, chess)
 // Each newsletter keeps only its latest issue, in two Firestore docs written from admin.html:
 //   newsletters/{kind}       small: date, headline, Substack link
 //   newsletterImages/{kind}  big: the newsletter image
@@ -134,13 +135,17 @@ const SPOTIFY_SHOW = 'https://open.spotify.com/show/0rN6FI7HAsjcm7Y19FMo0J';
 const MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 
 const NEWSLETTERS = {
-  daily:      { name: 'Primos News Bites',  label: '📰 News Bites' },
-  nflRecap:   { name: 'Primos NFL Recap',   label: '🏈 NFL Recap' },
-  nflPreview: { name: 'Primos NFL Preview', label: '🏈 NFL Preview' },
+  daily:        { name: 'Primos News Bites',             label: '📰 News Bites' },
+  nflRecap:     { name: 'Primos NFL Recap',              label: '🏈 NFL Recap' },
+  nflPreview:   { name: 'Primos NFL Preview',            label: '🏈 NFL Preview' },
+  collegeOther: { name: 'Primos College & Other Sports', label: '🏟️ College & Other Sports' },
 };
 const PAGE = location.pathname.startsWith('/nfl')
   ? { path: '/nfl/', kinds: ['nflRecap', 'nflPreview'], title: 'Primos NFL', eyebrow: 'NFL recap & preview',
       empty: 'The first NFL newsletter is coming soon.' }
+  : location.pathname.startsWith('/college')
+  ? { path: '/college/', kinds: ['collegeOther'], title: 'College & Other Sports', eyebrow: 'College football, golf, tennis & more',
+      empty: 'The first College & Other Sports newsletter is coming soon.' }
   : { path: '/daily/', kinds: ['daily'], title: 'Primos News Bites', eyebrow: 'Morning sports newsletter',
       empty: 'The first issue is coming soon.' };
 
