@@ -2463,14 +2463,15 @@ function loadTrending() {
   document.getElementById('trend-total-n').textContent = MANUAL_TOTAL_PLAYS.toLocaleString();
 }
 
-/* ── Newsletters: News Bites, NFL Recap, NFL Preview ─
+/* ── Newsletters: News Bites, NFL Recap, NFL Preview, College & Other Sports
    Each keeps only its latest issue, in two Firestore docs named after it (published
    from admin.html): newsletters/{kind} = date, headline, Substack link (small);
    newsletterImages/{kind} = the image (big). */
 const NEWS_KINDS = {
-  daily:      { name: 'Primos News Bites',  label: '📰 News Bites',  page: '/daily/' },
-  nflRecap:   { name: 'Primos NFL Recap',   label: '🏈 NFL Recap',   page: '/nfl/' },
-  nflPreview: { name: 'Primos NFL Preview', label: '🏈 NFL Preview', page: '/nfl/' },
+  daily:        { name: 'Primos News Bites',             label: '📰 News Bites',               page: '/daily/' },
+  nflRecap:     { name: 'Primos NFL Recap',              label: '🏈 NFL Recap',                page: '/nfl/' },
+  nflPreview:   { name: 'Primos NFL Preview',            label: '🏈 NFL Preview',              page: '/nfl/' },
+  collegeOther: { name: 'Primos College & Other Sports', label: '🏟️ College & Other Sports', page: '/college/' },
 };
 
 function readNewsletters(snap) {
@@ -2503,6 +2504,7 @@ function loadDailyBiteCard() {
         const n = new Date();
         const today = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
         document.getElementById('home-bite-label').textContent = NEWS_KINDS[issue.kind].label;
+        document.getElementById('home-bite-card').setAttribute('href', NEWS_KINDS[issue.kind].page);
         document.getElementById('home-bite-date').textContent =
           new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
         document.getElementById('home-bite-headline').textContent = issue.headline || '';
@@ -2518,7 +2520,7 @@ function loadDailyBiteCard() {
 /* ── News tab ────────────────────────────────────────
    Every newsletter that's live, shown inside the app so that day's News Bites plays
    in the mini player and the tab bar stays put. News Bites always comes first.
-   The public pages /daily/ and /nfl/ are the ones to share. */
+   The public pages /daily/, /nfl/ and /college/ are the ones to share. */
 let dailyLoaded = false;
 let newsIssues  = [];
 const newsImageCache = {};
@@ -2536,8 +2538,9 @@ function newsSafeLink(url) {
 
 /* ── Episodes ↔ newsletters ──────────────────────────
    An episode and a newsletter belong together when they're the same kind and close in
-   date: a News Bites episode ↔ the News Bites newsletter (same day); an NFL Recap episode ↔ the NFL Recap and an
-   NFL Preview episode ↔ the NFL Preview (within 3 days, since those are weekly). */
+   date: a News Bites episode ↔ the News Bites newsletter (same day); an NFL Recap episode ↔ the NFL Recap,
+   an NFL Preview episode ↔ the NFL Preview, and a college-football, golf, tennis or chess episode ↔
+   College & Other Sports (within 3 days, since those are not daily). */
 let newsMetaPromise = null;
 function getNewsletters() {
   if (!newsMetaPromise) {
@@ -2558,6 +2561,12 @@ function newsKindForEpisode(title) {
   const nfl = /\bnfl\b/.test(t) || (/\bweek\s*\d+/.test(t) && !otherSport);
   if (nfl && /\brecap\b/.test(t)) return 'nflRecap';
   if (nfl && /\bpreview\b/.test(t)) return 'nflPreview';
+  // College & Other Sports (college football, golf, tennis, chess). After News Bites and
+  // NFL, so a title those already claim — including "Week N" previews and recaps — stays theirs.
+  if (/college football|\bcfp\b|ncaa football/.test(t)
+      || /\bgolf\b|\bpga\b|\bliv\b|\bmasters\b/.test(t)
+      || /tennis|\batp\b|\bwta\b|wimbledon/.test(t)
+      || /\bchess\b/.test(t)) return 'collegeOther';
   return '';
 }
 
@@ -2613,8 +2622,9 @@ async function showLatestEpisodeNewsletter(ep) {
   syncHomeNewsCard();
 }
 
-// News tab, NFL cards: a Play button for the matching episode. Waits for the fresh
-// episode feed; if there's no matching episode it shows nothing rather than a dead end.
+// News tab, cards other than News Bites: a Play button for the matching episode
+// (NFL Recap, NFL Preview, College & Other Sports). Waits for the fresh episode
+// feed; if there's no matching episode it shows nothing rather than a dead end.
 function fillNflPlay(issue, tries = 0) {
   const box = document.getElementById('dt-play-' + issue.kind);
   if (!box) return;
@@ -2771,7 +2781,7 @@ async function loadDailyTab() {
     try {
       if (typeof firebase === 'undefined' || !firebase.firestore) throw new Error('no firebase');
       const snap = await firebase.firestore().collection('newsletters').get();
-      // News Bites first, then the NFL newsletters newest first.
+      // News Bites first, then the other newsletters newest first.
       newsIssues = readNewsletters(snap).sort((a, b) =>
         (a.kind === 'daily') !== (b.kind === 'daily') ? (a.kind === 'daily' ? -1 : 1) : b.date.localeCompare(a.date));
     } catch (e) {

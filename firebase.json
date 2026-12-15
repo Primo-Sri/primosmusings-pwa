@@ -25,7 +25,9 @@
       ],
       "rewrites": [
         { "source": "/nfl", "destination": "/daily/index.html" },
-        { "source": "/nfl/", "destination": "/daily/index.html" }
+        { "source": "/nfl/", "destination": "/daily/index.html" },
+        { "source": "/college", "destination": "/daily/index.html" },
+        { "source": "/college/", "destination": "/daily/index.html" }
       ]
     }
   ],

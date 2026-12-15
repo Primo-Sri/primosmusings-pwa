@@ -4,6 +4,9 @@ All notable changes to the app are recorded here. Most recent first.
 
 ---
 
+## v70 — 2026-12-15
+- **Fourth newsletter: College & Other Sports.** In admin → Bites, "Which newsletter?" now includes College & Other Sports (college football, golf, tennis, chess and similar one-offs), alongside News Bites, NFL Recap and NFL Preview. It keeps only its latest issue, the same way the other three do, in `newsletters/collegeOther` and `newsletterImages/collegeOther`. The app shows it on Today and in Bites with its own label, and the share page is `/college/`. News Bites, NFL Recap and NFL Preview are unchanged.
+
 ## v69 — 2026-12-12
 - **Redesign: "Listen-first" (Option B).** Less clutter, the same content.
   - **Four tabs:** Today, Episodes, Bites, Guests. The Primo tab is gone (its bio is in Menu → About Me and on the Guests tab). More became a **☰ menu** button at the top right.
