@@ -5,15 +5,15 @@
 >
 > **Newsletters (News Bites, NFL Recap, NFL Preview, College & Other Sports):** publish them from your phone in admin.html. See **Newsletters**.
 >
-> **Polls (NFL, golf, tennis):** create them in admin.html. See **Polls**.
+> **Polls (NFL, golf, tennis, cricket, F1):** create them in admin.html. See **Polls**.
 >
 > **Finding things in admin.html:** use the bar at the bottom of the screen: **Bites** (newsletters), **Polls**, **Guests** (tag a guest) and **Top Played**. On a computer it is a rail down the left side.
 
 ---
 
-## Polls — NFL, Golf, Tennis
+## Polls — NFL, Golf, Tennis, Cricket, F1
 
-Ask listeners a question about a big event. It shows on the app's **Home** tab.
+Ask listeners a question about a big event. It shows on the app's **Today** tab.
 
 To create one:
 1. Open **primosmusings.web.app/admin.html** and sign in.
@@ -255,6 +255,16 @@ The Bites tab shows a card for each sport that has at least one episode. The car
 Play finds the episode in the podcast feed when the title contains the series name and the episode number, such as "LIV Golf" and "Episode 5".
 
 A new sport later is one line in `sports.js`, plus its address in `firebase.json`.
+
+## Database permissions (firestore.rules)
+
+`firestore.rules` says who may read and write each part of the database. It is **not** sent by the normal push. A change to it goes live only when Claude deploys it from this PC, after the deploy checklist and your "yes":
+
+```
+firebase deploy --only firestore:rules --project primosmusings-b47f7
+```
+
+That command changes only the permissions, never the website. The GitHub job **Deploy Firestore rules** can't do it: Google refuses it ("The caller does not have permission"), because the GitHub robot account isn't allowed to change rules. That is why Sport series didn't save from Dec 15 until the rules went out on Dec 21.
 
 ## SEO Pages — Automatic, Nothing To Do
 

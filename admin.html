@@ -392,6 +392,8 @@ main.views { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(var(--nav-
           <label class="kind-pill"><input type="radio" name="poll-sport" value="nfl" checked> 🏈 NFL</label>
           <label class="kind-pill"><input type="radio" name="poll-sport" value="golf"> ⛳ Golf</label>
           <label class="kind-pill"><input type="radio" name="poll-sport" value="tennis"> 🎾 Tennis</label>
+          <label class="kind-pill"><input type="radio" name="poll-sport" value="cricket"> 🏏 Cricket</label>
+          <label class="kind-pill"><input type="radio" name="poll-sport" value="f1"> 🏎 F1</label>
         </div>
 
         <label for="poll-question">Question</label>
@@ -1354,7 +1356,7 @@ async function removeSportEpisode(ep) {
 // ({ o0: 0, o1: 0, … }), closesAt. Listeners add votes from the app; the database rule
 // only lets them add exactly one vote at a time, and only before closesAt.
 // The app hides a poll 2 days after it closes; Remove deletes it for good.
-const POLL_SPORTS = { nfl: '🏈 NFL', golf: '⛳ Golf', tennis: '🎾 Tennis' };
+const POLL_SPORTS = { nfl: '🏈 NFL', golf: '⛳ Golf', tennis: '🎾 Tennis', cricket: '🏏 Cricket', f1: '🏎 F1' };
 
 function setPollStatus(text, tone) {
   const el = document.getElementById('poll-status');

@@ -4,6 +4,10 @@ All notable changes to the app are recorded here. Most recent first.
 
 ---
 
+## v72 — 2026-12-21
+- **Polls: Cricket and F1 added.** Admin → Polls now offers 🏈 NFL, ⛳ Golf, 🎾 Tennis, 🏏 Cricket and 🏎 F1. The app labels those polls "🗳 Poll · 🏏 Cricket" and "🗳 Poll · 🏎 F1".
+- **Fix: Sport series couldn't be saved.** The database permissions for Golf, Cricket, F1 and Tennis series (v71) never went live, because the GitHub "Deploy Firestore rules" job isn't allowed to change rules. Deployed them from the PC on Dec 21 (`firebase deploy --only firestore:rules --project primosmusings-b47f7`). WORKFLOW.md now has a **Database permissions** section on how rules go live.
+
 ## v71 — 2026-12-15
 - **Sport series: Golf, Cricket, F1 and Tennis.** Admin → Bites has a Sport series form under the newsletters. Adding an episode keeps every episode. Each sport with at least one episode gets a card on the Bites tab and a page (`/golf/`, `/cricket/`, `/f1/`, `/tennis/`) that lists the series in order. News Bites, NFL Recap, NFL Preview and College & Other Sports still keep only their latest issue.
 

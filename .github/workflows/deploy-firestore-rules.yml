@@ -2,6 +2,9 @@ name: Deploy Firestore rules
 
 # Manual only. Run it from GitHub → Actions → Deploy Firestore rules → Run workflow.
 # It does not run on push. Hosting still deploys from deploy.yml.
+# As of Dec 2026 it fails with "The caller does not have permission": the
+# service account can't change rules. Rules are deployed from the PC instead
+# (see WORKFLOW.md → Database permissions).
 
 on:
   workflow_dispatch:
