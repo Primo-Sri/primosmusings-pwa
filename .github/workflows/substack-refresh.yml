@@ -1,0 +1,81 @@
+name: Substack posts for the app
+
+# Every 2 hours: reads every post on primosmusings.substack.com and saves the list as
+# substack.json. The app's Bites → All posts and the "Read the newsletter" buttons use it.
+# Commits only when the list changed. Deploys when it changed, or when the live site is
+# behind (say another deploy went out with an older list).
+# Run it by hand any time: GitHub > Actions > "Substack posts for the app" > Run workflow.
+
+on:
+  schedule:
+    # GitHub uses UTC. Twenty past every second hour.
+    - cron: '20 */2 * * *'
+  workflow_dispatch:
+
+# Lets the job commit the new list back to master.
+permissions:
+  contents: write
+
+# Never two at once, so two runs can't push or deploy over each other.
+concurrency:
+  group: substack-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Read the Substack posts
+        run: node scripts/update-substack.mjs
+
+      - name: Check what changed
+        id: changes
+        run: |
+          if [ -n "$(git status --porcelain substack.json)" ]; then
+            echo "commit=true" >> "$GITHUB_OUTPUT"
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            echo "The post list changed."
+          else
+            echo "commit=false" >> "$GITHUB_OUTPUT"
+            live="$(curl -s --max-time 30 https://primosmusings.web.app/substack.json || true)"
+            if [ "$live" != "$(cat substack.json)" ]; then
+              echo "deploy=true" >> "$GITHUB_OUTPUT"
+              echo "No new posts, but the live site has an older list. Deploying."
+            else
+              echo "deploy=false" >> "$GITHUB_OUTPUT"
+              echo "No new posts. Nothing to commit or deploy."
+            fi
+          fi
+
+      - name: Commit the new list
+        if: steps.changes.outputs.commit == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add substack.json
+          git commit -m "Substack refresh: update post list"
+          # The nightly SEO job may have pushed meanwhile.
+          git pull --rebase origin master
+          git push origin master
+
+      - name: Authenticate to Google Cloud
+        if: steps.changes.outputs.deploy == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Install Firebase CLI
+        if: steps.changes.outputs.deploy == 'true'
+        run: npm install -g firebase-tools@13
+
+      - name: Deploy to Firebase Hosting
+        if: steps.changes.outputs.deploy == 'true'
+        run: firebase deploy --only hosting --project primosmusings-b47f7

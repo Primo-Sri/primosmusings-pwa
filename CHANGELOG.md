@@ -4,6 +4,16 @@ All notable changes to the app are recorded here. Most recent first.
 
 ---
 
+## v73 — 2026-12-27
+- **Substack in the app.** Every post on primosmusings.substack.com is now in the app, and the list updates itself.
+  - **Bites → All posts:** a switch at the top of Bites (Latest issues / All posts). All posts lists every Substack post, newest first, with its picture, a Subscribe button, search, and filters (All, News Bites, NFL, Series, Other). Tapping a post opens it on Substack. Latest issues is the newsletter images, as before.
+  - **"Read the newsletter" on episodes:** any episode with a matching post gets an orange button, on Today's Recent list and in Episodes. News Bites match by day, NFL Recaps and Previews by week (the Agenda counts as a preview), and one-off posts when the titles clearly line up. 64 of the latest 70 episodes match; the LIV Golf episodes don't, as they have one series post rather than one each.
+  - **Today:** "Read Primo's newsletter" box in About the show, with **Subscribe free** and **All posts**.
+  - **Menu → Substack** now opens All posts in the app, instead of the Substack profile page.
+  - How it stays current: Substack doesn't let a phone read its feed, so a new GitHub job (`.github/workflows/substack-refresh.yml`, every 2 hours) reads every post and saves the list as `substack.json`, then commits and deploys only if it changed. `sw.js` and `firebase.json` always fetch that file fresh.
+  - Clicks to Substack now count in Google Analytics as `outbound_click` with platform **Substack**.
+- **Fix: "Show more" showed when there was nothing more** (Episodes filters since v69, and the new All posts list). A style overrode the hidden setting.
+
 ## v72 — 2026-12-21
 - **Polls: Cricket and F1 added.** Admin → Polls now offers 🏈 NFL, ⛳ Golf, 🎾 Tennis, 🏏 Cricket and 🏎 F1. The app labels those polls "🗳 Poll · 🏏 Cricket" and "🗳 Poll · 🏎 F1".
 - **Fix: Sport series couldn't be saved.** The database permissions for Golf, Cricket, F1 and Tennis series (v71) never went live, because the GitHub "Deploy Firestore rules" job isn't allowed to change rules. Deployed them from the PC on Dec 21 (`firebase deploy --only firestore:rules --project primosmusings-b47f7`). WORKFLOW.md now has a **Database permissions** section on how rules go live.

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'primosmusings-v72';
+const CACHE_NAME = 'primosmusings-v73';
 const STATIC_ASSETS = [
   '/icon-192.png',
   '/icon-512.png',
@@ -83,9 +83,10 @@ self.addEventListener('fetch', event => {
   }
 
   // analytics.js holds the GA measurement ID. sports.js is the sport list.
-  // Network-first so a new line in either file isn't stuck on the cache-first
+  // substack.json is the Substack post list, refreshed every 2 hours.
+  // Network-first so a change in any of them isn't stuck on the cache-first
   // rule used for images below.
-  if (url.pathname === '/analytics.js' || url.pathname === '/sports.js') {
+  if (url.pathname === '/analytics.js' || url.pathname === '/sports.js' || url.pathname === '/substack.json') {
     event.respondWith(networkFirst(event.request, 4000));
     return;
   }

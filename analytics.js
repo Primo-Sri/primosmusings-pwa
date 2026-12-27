@@ -97,6 +97,7 @@ const GA_MEASUREMENT_ID = 'G-C7JG53MTFV';
     if (host === 'castbox.fm' || host.endsWith('.castbox.fm')) return 'Castbox';
     if (host === 'tunein.com' || host.endsWith('.tunein.com')) return 'TuneIn';
     if (host === 'podcasts.google.com') return 'Google Podcasts';
+    if (host === 'substack.com' || host.endsWith('.substack.com')) return 'Substack';
     return '';
   }
 

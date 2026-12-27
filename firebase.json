@@ -17,6 +17,12 @@
           ]
         },
         {
+          "source": "substack.json",
+          "headers": [
+            { "key": "Cache-Control", "value": "no-cache" }
+          ]
+        },
+        {
           "regex": "^/(?:[^.]*|.*\\.html)$",
           "headers": [
             { "key": "Cache-Control", "value": "no-cache" }

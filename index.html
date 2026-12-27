@@ -489,6 +489,7 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;o
   display:block;width:100%;height:44px;margin-top:12px;border-radius:12px;cursor:pointer;
   background:var(--card);border:1px solid var(--border);color:#fff;font-family:inherit;font-size:.82rem;font-weight:700;
 }
+.ep-more-btn[hidden]{display:none}
 .ep-archive-link{display:block;text-align:center;margin-top:14px;font-size:.8rem;font-weight:700;color:var(--blue2);padding:8px}
 
 /* ── Sport chips (About page) ───────────────────────── */
@@ -518,6 +519,53 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;o
 }
 .ep-row2-more{background:transparent;color:#8a8a8a}
 .ep-row2-more svg{width:18px;height:18px}
+
+/* ── Substack: "Read the newsletter" on episodes, All posts on Bites, Subscribe on Today ── */
+.ep-row2-read{
+  display:inline-flex;align-items:center;gap:7px;min-height:40px;margin-top:8px;padding:0 14px;border-radius:20px;
+  background:#1f140c;border:1px solid #4a2a14;color:#ff8a4c;font-size:.78rem;font-weight:700;text-decoration:none;
+}
+.ep-row2-read svg{width:14px;height:14px;flex-shrink:0}
+.bites-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:12px 0 14px;background:var(--card);border-radius:26px}
+.bites-switch button{
+  height:44px;border-radius:22px;border:none;cursor:pointer;background:transparent;color:#a3a3a3;
+  font-family:inherit;font-size:.85rem;font-weight:700;
+}
+.bites-switch button[aria-pressed="true"]{background:#2a2a2a;color:#fff;font-weight:800}
+.ss-sub{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;margin-bottom:12px;border-radius:16px;background:#1f140c;border:1px solid #4a2a14}
+.ss-sub-text{flex:1;min-width:0}
+.ss-sub-title{font-size:.86rem;font-weight:800;color:#fff;line-height:1.3}
+.ss-sub-note{font-size:.72rem;color:#d6c3b3;margin-top:2px}
+.ss-subscribe{
+  flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 18px;border-radius:22px;
+  background:#ff6719;color:#000;font-size:.85rem;font-weight:800;text-decoration:none;
+}
+.ss-search{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;background:var(--card);border:1px solid #262626;border-radius:12px}
+.ss-search svg{width:16px;height:16px;flex-shrink:0;color:#a3a3a3}
+.ss-search input{flex:1;min-width:0;border:none;outline:none;background:transparent;color:#fff;font-family:inherit;font-size:16px}
+.ss-search:focus-within{border-color:#555}
+.ss-post{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #1c1c1c;color:#fff;text-decoration:none}
+.ss-thumb{width:56px;height:56px;border-radius:10px;flex-shrink:0;object-fit:cover;object-position:top;background:#1a1a1a}
+.ss-thumb-blank{display:flex;align-items:center;justify-content:center;background:#2a210d;color:var(--gold)}
+.ss-thumb-blank svg{width:24px;height:24px}
+.ss-post-main{display:block;flex:1;min-width:0}
+.ss-post-kind{display:block;font-size:.72rem;font-weight:700;color:#a3a3a3}
+.ss-post-title{display:block;font-size:.88rem;font-weight:700;line-height:1.3;margin-top:2px}
+.ss-post-go{width:16px;height:16px;flex-shrink:0;color:#8a8a8a}
+.ss-kind-newsBites{color:var(--gold)}
+.ss-kind-nfl{color:#7aa8ff}
+.ss-kind-series{color:#3fd0c0}
+.ss-kind-other{color:#c3a6ff}
+.ss-empty{padding:28px 8px;text-align:center;color:#a3a3a3;font-size:.85rem}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ss-cta{margin:18px 0 4px;padding:18px 16px;border-radius:18px;background:#1f140c;border:1px solid #4a2a14;display:flex;flex-direction:column;align-items:center;gap:8px}
+.ss-cta > svg{width:28px;height:28px;color:#ff8a4c}
+.ss-cta-title{font-size:.95rem;font-weight:800;color:#fff}
+.ss-cta-note{font-size:.78rem;color:#d6c3b3;line-height:1.45}
+.ss-cta-btns{display:flex;gap:10px;width:100%;margin-top:4px}
+.ss-cta-btns > *{flex:1;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:.9rem;cursor:pointer;text-decoration:none}
+.ss-cta-btns a{background:#ff6719;color:#000;font-weight:800;border:none}
+.ss-cta-btns button{background:transparent;color:#ff8a4c;font-weight:700;border:1px solid #5a3317}
 .ep-row2-play{background:#1a1a1a;color:var(--green)}
 .ep-row2-play svg{width:13px;height:13px}
 
@@ -980,6 +1028,15 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;o
           <span><b id="trend-total-n">12,627</b> plays &amp; downloads</span><span>·</span>
           <span>since Jan 2023</span>
         </div>
+        <div class="ss-cta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+          <div class="ss-cta-title">Read Primo's newsletter</div>
+          <div class="ss-cta-note">News Bites every morning, plus NFL recaps, previews and series. Free.</div>
+          <div class="ss-cta-btns">
+            <a href="https://primosmusings.substack.com/subscribe" target="_blank" rel="noopener">Subscribe free</a>
+            <button type="button" onclick="openSubstackPosts()">All posts</button>
+          </div>
+        </div>
         <nav aria-label="Episode archive">
           <a class="archive-link" href="/episodes/">Episode archive: every episode has its own page →</a>
         </nav>
@@ -990,8 +1047,32 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;o
     <section id="page-daily" class="page">
       <div class="dt-eyebrow">Primosmusings newsletters</div>
       <h2 class="dt-title">Newsletters</h2>
-      <div id="dt-issue" aria-live="polite"><div class="dt-skeleton" role="img" aria-label="Loading the issue"></div></div>
-      <div id="dt-sports"></div>
+      <div class="bites-switch" role="group" aria-label="Show">
+        <button type="button" id="bites-latest-btn" aria-pressed="true" onclick="setBitesView('latest')">Latest issues</button>
+        <button type="button" id="bites-all-btn" aria-pressed="false" onclick="setBitesView('all')">All posts</button>
+      </div>
+      <div id="bites-latest">
+        <div id="dt-issue" aria-live="polite"><div class="dt-skeleton" role="img" aria-label="Loading the issue"></div></div>
+        <div id="dt-sports"></div>
+      </div>
+      <div id="bites-all" hidden>
+        <div class="ss-sub">
+          <div class="ss-sub-text">
+            <div class="ss-sub-title">News Bites in your inbox every morning</div>
+            <div class="ss-sub-note">Free, on Substack</div>
+          </div>
+          <a class="ss-subscribe" href="https://primosmusings.substack.com/subscribe" target="_blank" rel="noopener">Subscribe</a>
+        </div>
+        <label class="ss-search" for="ss-search-input">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <span class="visually-hidden">Search posts</span>
+          <input id="ss-search-input" type="search" placeholder="Search posts, teams, players" autocomplete="off" oninput="onSubstackSearch()">
+        </label>
+        <div class="ep-filters" id="ss-filters" role="group" aria-label="Filter posts"></div>
+        <div id="ss-list" aria-live="polite"><div class="ss-empty">Loading posts…</div></div>
+        <button class="ep-more-btn" id="ss-more" type="button" onclick="showMoreSubstack()" hidden>Show more</button>
+        <a class="ep-archive-link" href="https://primosmusings.substack.com/archive" target="_blank" rel="noopener">See every post on Substack →</a>
+      </div>
     </section>
 
     <!-- ══ EPISODES (tab id stays "listen" so old ?tab=listen links still work) ══ -->
@@ -1086,10 +1167,10 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;o
           <div><div class="more-item-lbl">Contact Me</div><div class="more-item-sub">Drop Primo a message</div></div>
           <span class="more-chevron">›</span>
         </div>
-        <a class="more-item" href="https://substack.com/@primosmusings" target="_blank" rel="noopener" style="text-decoration:none">
+        <a class="more-item" href="https://primosmusings.substack.com/archive" onclick="openSubstackPosts(); return false;" style="text-decoration:none">
           <div class="more-icon-wrap" style="background:rgba(255,103,25,.12)">✍️</div>
-          <div><div class="more-item-lbl">Substack</div><div class="more-item-sub">Primo's writing · @primosmusings</div></div>
-          <span class="more-chevron" style="font-size:.8rem">↗</span>
+          <div><div class="more-item-lbl">Substack</div><div class="more-item-sub">All of Primo's posts · subscribe free</div></div>
+          <span class="more-chevron">›</span>
         </a>
         <div class="more-item" onclick="switchTab('help')">
           <div class="more-icon-wrap" style="background:rgba(255,255,255,.06)">❓</div>
@@ -2169,6 +2250,7 @@ function epRowHtml(ep) {
     <div class="ep-row2-main">
       <div class="ep-row2-title">${escHtml(ep.title)}</div>
       <div class="ep-row2-meta">${escHtml(details)}${guest ? ` · <span class="guest">with ${escHtml(guest)}</span>` : ''}</div>
+      ${substackReadLink(ep)}
     </div>
     <button class="ep-row2-more" type="button" aria-label="Listen on another app" data-eptitle="${title}" onclick="openListenSheet(this.dataset.eptitle)">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
@@ -2594,6 +2676,7 @@ function showNewsletters() {
 // Opens the Newsletters page and scrolls to that newsletter's image.
 function openNewsletter(kind) {
   showNewsletters('home');
+  setBitesView('latest');
   let tries = 0;
   (function scrollWhenReady() {
     const card = document.getElementById('dt-card-' + kind);
@@ -2849,6 +2932,225 @@ async function loadSportSeriesCards() {
     sportCardsLoaded = false;  // rules not deployed yet, or offline: try again next time
   }
 }
+
+/* ── Substack posts ──────────────────────────────────
+   substack.json is every post on primosmusings.substack.com, newest first. A GitHub job
+   (.github/workflows/substack-refresh.yml) rebuilds it every 2 hours, because Substack
+   doesn't let a phone read its feed directly. Used by Bites → All posts and by the
+   "Read the newsletter" button on episodes (News Bites, NFL Recap and NFL Preview). */
+let substackPosts = [];
+let substackPromise = null;
+let ssFilter = 'All';
+let ssShown = 20;
+const SS_PAGE_SIZE = 20;
+const DAY_MS = 86400000;
+
+const SS_FILTERS = [
+  { name: 'All',        test: () => true },
+  { name: 'News Bites', test: p => p.group === 'newsBites' },
+  { name: 'NFL',        test: p => p.group === 'nfl' },
+  { name: 'Series',     test: p => p.group === 'series' },
+  { name: 'Other',      test: p => p.group === 'other' },
+];
+const SS_LABELS = { newsBites: 'News Bites', nflRecap: 'NFL Recap', nflPreview: 'NFL Preview', nflAgenda: 'Agenda',
+                    nfl: 'NFL', series: 'Series', other: 'Article' };
+
+function substackKind(title) {
+  const t = title.toLowerCase();
+  if (/news\s*bites/.test(t)) return 'newsBites';
+  if (/^agenda\b/.test(t)) return 'nflAgenda';
+  if (/\bnfl\b|\bweek\s*\d+/.test(t)) return /\brecap\b/.test(t) ? 'nflRecap' : /\bpreview\b/.test(t) ? 'nflPreview' : 'nfl';
+  if (/\bseries\b|\bepisode\s*\d+|\bpart\s*\d+/.test(t)) return 'series';
+  return 'other';
+}
+
+// "Primos News Bites Dec 27: Burrow's 4 TDs" → "Burrow's 4 TDs" (the label already says News Bites · Dec 27).
+function substackShortTitle(title, kind) {
+  let t = title.replace(/\s+:\s*/g, ': ').trim();
+  if (kind === 'newsBites') t = t.replace(/^primos\s+news\s+bites:?\s*[a-z]{3,9}\.?\s+\d{1,2}(\s+edition)?:?\s*/i, '');
+  if (kind === 'nflRecap' || kind === 'nfl') t = t.replace(/^\d{4}-\d{2}\s+nfl:\s*/i, '');
+  if (kind === 'nflPreview') t = t.replace(/^nfl\s+preview:\s*/i, '');
+  if (kind === 'nflAgenda') t = t.replace(/^agenda\s*\|\s*/i, '');
+  t = t.replace(/[\s:]+$/, '');
+  return t || title;
+}
+
+// "Dec 27" or "December 27" in a title → "dec-27", for matching an episode to its News Bites.
+function titleMonthDay(title) {
+  const m = (title || '').match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\b/i);
+  return m ? m[1].toLowerCase() + '-' + Number(m[2]) : '';
+}
+
+function weekNumber(title) {
+  const m = (title || '').match(/\bweek\s*(\d+)/i);
+  return m ? Number(m[1]) : 0;
+}
+
+function prepareSubstackPost(raw) {
+  const url = newsSafeLink(raw.url || '');
+  const ts = Date.parse(raw.date || '');
+  if (!url || !raw.title || !ts) return null;
+  const kind = substackKind(raw.title);
+  const sameYear = new Date(ts).getFullYear() === new Date().getFullYear();
+  return {
+    title: raw.title, subtitle: raw.subtitle || '', url, image: newsSafeLink(raw.image || ''), ts, kind,
+    group: kind.startsWith('nfl') ? 'nfl' : kind,
+    label: SS_LABELS[kind],
+    short: substackShortTitle(raw.title, kind),
+    dateLabel: new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York',
+                                                           ...(sameYear ? {} : { year: 'numeric' }) }),
+    etDay: dailyEtDate(ts),
+    titleDay: titleMonthDay(raw.title),
+    week: weekNumber(raw.title),
+    search: (raw.title + ' ' + (raw.subtitle || '')).toLowerCase(),
+  };
+}
+
+function loadSubstackPosts() {
+  if (!substackPromise) {
+    substackPromise = fetch('/substack.json', { cache: 'no-cache' })
+      .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+      .then(data => {
+        substackPosts = (data.posts || []).map(prepareSubstackPost).filter(Boolean).sort((a, b) => b.ts - a.ts);
+        refreshEpisodeRows();
+        return substackPosts;
+      })
+      .catch(() => { substackPromise = null; return []; });  // try again next time
+  }
+  return substackPromise;
+}
+
+// Words that say something about the story, for matching one-off posts to episodes.
+const SS_COMMON_WORDS = new Set(['primos', 'primosmusings', 'news', 'bites', 'edition', 'season', 'week', 'with', 'from',
+  'that', 'this', 'have', 'what', 'when', 'will', 'into', 'over', 'after', 'their', 'they', 'your', 'about', 'episode']);
+function storyWords(text) {
+  return new Set(text.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(w => w.length >= 4 && !SS_COMMON_WORDS.has(w)));
+}
+function plainText(text) {
+  return ' ' + text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+}
+
+// The Substack post that goes with an episode, if there is one.
+//   News Bites episode ↔ News Bites post for the same day (the date in both titles, else the Eastern publish date)
+//   NFL Recap episode ↔ the Recap post for the same week number, within a week
+//   NFL Preview episode ↔ the Preview (or Agenda) post for the same week number, within a week
+//   Anything else ↔ a post from within 2 days whose title is inside the episode's title
+//     ("Sindarov is the new Chess world champion"), or a one-off article sharing 2+ story words
+function substackPostForEpisode(ep) {
+  if (!substackPosts.length || !ep || !ep.ts) return null;
+  const kind = newsKindForEpisode(ep.title);
+  let post = null;
+  if (kind === 'daily') {
+    const epDay = titleMonthDay(ep.title);
+    const etDay = dailyEtDate(ep.ts);
+    post = substackPosts.find(p => p.kind === 'newsBites' && Math.abs(p.ts - ep.ts) < 4 * DAY_MS
+      && (epDay && p.titleDay ? p.titleDay === epDay : p.etDay === etDay));
+  } else if (kind === 'nflRecap' || kind === 'nflPreview') {
+    const week = weekNumber(ep.title);
+    const kinds = kind === 'nflRecap' ? ['nflRecap'] : ['nflPreview', 'nflAgenda'];
+    if (week) post = substackPosts.find(p => kinds.includes(p.kind) && p.week === week && Math.abs(p.ts - ep.ts) < 7 * DAY_MS);
+  }
+  if (post) return post;
+
+  const near = substackPosts.filter(p => Math.abs(p.ts - ep.ts) < 2 * DAY_MS);
+  const epText = plainText(ep.title);
+  post = near.find(p => p.short.length >= 15 && epText.includes(plainText(p.short)));
+  if (post) return post;
+  const epWords = storyWords(ep.title);
+  return near.find(p => p.group === 'other' && [...storyWords(p.title)].filter(w => epWords.has(w)).length >= 2) || null;
+}
+
+function substackReadLink(ep) {
+  const post = substackPostForEpisode(ep);
+  if (!post) return '';
+  return `<a class="ep-row2-read" href="${escAttr(post.url)}" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Read the newsletter</a>`;
+}
+
+// Redraw the episode rows once the posts arrive, so their Read buttons appear.
+function refreshEpisodeRows() {
+  if (!loadedEpisodes.length) return;
+  renderEpisodeList();
+  const recent = document.getElementById('home-recent');
+  if (recent) recent.innerHTML = loadedEpisodes.slice(1, 5).map(epRowHtml).join('');
+}
+
+// Bites: "Latest issues" (the newsletter images) or "All posts" (every Substack post).
+function setBitesView(view) {
+  const all = view === 'all';
+  document.getElementById('bites-latest').hidden = all;
+  document.getElementById('bites-all').hidden = !all;
+  document.getElementById('bites-latest-btn').setAttribute('aria-pressed', String(!all));
+  document.getElementById('bites-all-btn').setAttribute('aria-pressed', String(all));
+  if (all) {
+    renderSubstackFilters();
+    loadSubstackPosts().then(renderSubstackList);
+  }
+}
+
+// From Today's "All posts" button and Menu → Substack.
+function openSubstackPosts() {
+  switchTab('daily');
+  setBitesView('all');
+  window.scrollTo(0, 0);
+}
+
+function renderSubstackFilters() {
+  const bar = document.getElementById('ss-filters');
+  bar.innerHTML = SS_FILTERS.map(f =>
+    `<button class="ep-filter${f.name === ssFilter ? ' active' : ''}" type="button" aria-pressed="${f.name === ssFilter}" onclick="setSubstackFilter('${f.name}')">${f.name}</button>`
+  ).join('');
+}
+
+function setSubstackFilter(name) {
+  ssFilter = name;
+  ssShown = SS_PAGE_SIZE;
+  renderSubstackFilters();
+  renderSubstackList();
+}
+
+function onSubstackSearch() {
+  ssShown = SS_PAGE_SIZE;
+  renderSubstackList();
+}
+
+function substackRowHtml(p) {
+  const thumb = p.image
+    ? `<img class="ss-thumb" src="${escAttr(p.image)}" alt="" width="56" height="56" loading="lazy" decoding="async">`
+    : `<span class="ss-thumb ss-thumb-blank" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="16" rx="2"/><path d="M17 8h3v10a2 2 0 0 1-2 2M7 9h6M7 13h6M7 17h4"/></svg></span>`;
+  return `<a class="ss-post" href="${escAttr(p.url)}" target="_blank" rel="noopener">${thumb}
+    <span class="ss-post-main">
+      <span class="ss-post-kind"><span class="ss-kind-${p.group}">${escHtml(p.label)}</span> · ${escHtml(p.dateLabel)}</span>
+      <span class="ss-post-title">${escHtml(p.short)}</span>
+    </span>
+    <svg class="ss-post-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+  </a>`;
+}
+
+function renderSubstackList() {
+  const list = document.getElementById('ss-list');
+  const more = document.getElementById('ss-more');
+  if (!list) return;
+  if (!substackPosts.length) {
+    list.innerHTML = `<div class="ss-empty">Couldn't load the posts. Check your connection, or read them on
+      <a href="https://primosmusings.substack.com/archive" target="_blank" rel="noopener" style="color:#ff8a4c">Substack</a>.</div>`;
+    more.hidden = true;
+    return;
+  }
+  const filter = SS_FILTERS.find(f => f.name === ssFilter) || SS_FILTERS[0];
+  const words = document.getElementById('ss-search-input').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = substackPosts.filter(p => filter.test(p) && words.every(w => p.search.includes(w)));
+  list.innerHTML = matches.length
+    ? matches.slice(0, ssShown).map(substackRowHtml).join('')
+    : '<div class="ss-empty">No posts match. Try another word or filter.</div>';
+  more.hidden = matches.length <= ssShown;
+}
+
+function showMoreSubstack() {
+  ssShown += SS_PAGE_SIZE;
+  renderSubstackList();
+}
+loadSubstackPosts();
 
 /* ── Polls (Home tab) ────────────────────────────────
    Published from admin.html into Firestore `polls` (sport, question, options,

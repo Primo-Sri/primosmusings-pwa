@@ -7,6 +7,8 @@
 >
 > **Polls (NFL, golf, tennis, cricket, F1):** create them in admin.html. See **Polls**.
 >
+> **Substack posts show up in the app on their own** (Bites → All posts, and "Read the newsletter" on episodes), within about 2 hours of posting. See **Substack posts in the app**.
+>
 > **Finding things in admin.html:** use the bar at the bottom of the screen: **Bites** (newsletters), **Polls**, **Guests** (tag a guest) and **Top Played**. On a computer it is a rail down the left side.
 
 ---
@@ -255,6 +257,23 @@ The Bites tab shows a card for each sport that has at least one episode. The car
 Play finds the episode in the podcast feed when the title contains the series name and the episode number, such as "LIV Golf" and "Episode 5".
 
 A new sport later is one line in `sports.js`, plus its address in `firebase.json`.
+
+## Substack posts in the app — automatic, nothing to do
+
+Every post on **primosmusings.substack.com** appears in the app by itself:
+- **Bites → All posts**: every post, newest first, with search and filters (All, News Bites, NFL, Series, Other).
+- **"Read the newsletter"** under an episode that has a matching post, on Today and in Episodes.
+- **Today → About the show**: Subscribe free and All posts. **Menu → Substack** opens All posts too.
+
+How it works: Substack doesn't let a phone read its post list, so a GitHub job, **Substack posts for the app** (`.github/workflows/substack-refresh.yml`), reads every post every 2 hours and saves the list as `substack.json` in the site. It commits and deploys only when there's something new. So a new post shows up in the app within about 2 hours.
+
+- **Need it sooner?** GitHub → Actions → **Substack posts for the app** → **Run workflow**. Or ask Claude to trigger it.
+- **Matching episodes to posts** happens in the app, from the titles. To keep it working, keep titles as you write them now:
+  - News Bites: "News Bites" and the date ("Dec 27") in both the episode and the post. Same day matches.
+  - NFL: "Recap" or "Preview" and the week ("Week 15") in both. A post that starts with "Agenda" and names the week counts as that week's preview.
+  - Anything else matches when the post's title is inside the episode's title, or a one-off post shares two or more story words with an episode from the same day or two.
+- Don't edit `substack.json` by hand. The next run rewrites it.
+- If Substack's full post list ever stops answering, the job falls back to Substack's RSS feed (the latest 20 posts) and keeps every post it already had.
 
 ## Database permissions (firestore.rules)
 
