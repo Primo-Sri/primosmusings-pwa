@@ -12,6 +12,12 @@ import { readFile, writeFile } from 'node:fs/promises';
 const SITE = 'https://primosmusings.substack.com';
 const OUT_FILE = new URL('../substack.json', import.meta.url);
 const MAX_PAGES = 300;  // 12 posts a page, so room for 3,600 posts
+// Substack turns away requests that don't look like a browser (HTTP 403), so say what a browser says.
+const HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
+  'Accept': 'application/json, application/rss+xml, text/xml;q=0.9, */*;q=0.8',
+  'Accept-Language': 'en-US,en;q=0.9',
+};
 
 // A small square picture for the list, made by Substack's own image service.
 function thumbnail(coverUrl) {
@@ -38,7 +44,7 @@ async function fromArchive() {
   let cursor = null;
   for (let page = 0; page < MAX_PAGES; page++) {
     const address = `${SITE}/api/v1/archive?sort=new&limit=12` + (cursor ? `&cursor=${encodeURIComponent(cursor)}` : '');
-    const res = await fetch(address);
+    const res = await fetch(address, { headers: HEADERS });
     if (!res.ok) throw new Error(`archive page ${page + 1}: HTTP ${res.status}`);
     const data = await res.json();
     const batch = Array.isArray(data) ? data : (data.posts || []);
@@ -51,7 +57,7 @@ async function fromArchive() {
 
 // Backup: the public RSS feed only has the latest 20 posts, so it's merged with the saved list.
 async function fromFeed() {
-  const res = await fetch(`${SITE}/feed`);
+  const res = await fetch(`${SITE}/feed`, { headers: HEADERS });
   if (!res.ok) throw new Error(`feed: HTTP ${res.status}`);
   const xml = await res.text();
   const field = (item, tag) => {
