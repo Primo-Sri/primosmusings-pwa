@@ -258,22 +258,33 @@ Play finds the episode in the podcast feed when the title contains the series na
 
 A new sport later is one line in `sports.js`, plus its address in `firebase.json`.
 
-## Substack posts in the app — automatic, nothing to do
+## Substack posts in the app
 
-Every post on **primosmusings.substack.com** appears in the app by itself:
+Every post on **primosmusings.substack.com** appears in the app:
 - **Bites → All posts**: every post, newest first, with search and filters (All, News Bites, NFL, Series, Other).
 - **"Read the newsletter"** under an episode that has a matching post, on Today and in Episodes.
 - **Today → About the show**: Subscribe free and All posts. **Menu → Substack** opens All posts too.
 
-How it works: Substack doesn't let a phone read its post list, so a GitHub job, **Substack posts for the app** (`.github/workflows/substack-refresh.yml`), reads every post every 2 hours and saves the list as `substack.json` in the site. It commits and deploys only when there's something new. So a new post shows up in the app within about 2 hours.
+How it works: Substack doesn't let a phone read its post list, so the site keeps that list as `substack.json`. A GitHub job, **Substack posts for the app** (`.github/workflows/substack-refresh.yml`), used to rebuild it every 2 hours. That job is off for now: Substack answers GitHub's servers with HTTP 403, even with browser-style headers. Until a machine Substack allows can run the refresh, update the list by hand:
 
-- **Need it sooner?** GitHub → Actions → **Substack posts for the app** → **Run workflow**. Or ask Claude to trigger it.
+```
+node scripts/update-substack.mjs
+```
+
+Then commit `substack.json` and push. Merging to `master` deploys the site.
+
+If `substack.json` is behind, a new episode can still get **Read the newsletter**:
+- from the Substack link saved with that day's newsletter in admin, when the episode matches that newsletter
+- or from the Substack link at the end of the episode description, when that link is clearly the same News Bites day or the same NFL week
+
+A description link that belongs to a different episode is ignored.
+
 - **Matching episodes to posts** happens in the app, from the titles. To keep it working, keep titles as you write them now:
   - News Bites: "News Bites" and the date ("Dec 27") in both the episode and the post. Same day matches.
   - NFL: "Recap" or "Preview" and the week ("Week 15") in both. A post that starts with "Agenda" and names the week counts as that week's preview.
   - Anything else matches when the post's title is inside the episode's title, or a one-off post shares two or more story words with an episode from the same day or two.
-- Don't edit `substack.json` by hand. The next run rewrites it.
-- If Substack's full post list ever stops answering, the job falls back to Substack's RSS feed (the latest 20 posts) and keeps every post it already had.
+- Don't edit `substack.json` by hand. The update script rewrites it.
+- If Substack's full post list ever stops answering, the script falls back to Substack's RSS feed (the latest 20 posts) and keeps every post it already had. Saved archive or feed snapshots can be passed as `SUBSTACK_ARCHIVE_FILE` and `SUBSTACK_FEED_FILE`.
 
 ## Database permissions (firestore.rules)
 

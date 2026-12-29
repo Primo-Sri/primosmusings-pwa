@@ -6,6 +6,11 @@
 // Substack doesn't let the app read its feed from a phone (no CORS), so this job
 // reads it on GitHub and saves the list into the site instead.
 // It only rewrites the file when the list of posts actually changed.
+//
+// GitHub's servers currently get HTTP 403 from Substack, so a hand run has to
+// happen on a machine Substack still answers. If even that is blocked, point
+// the script at saved snapshots:
+//   SUBSTACK_ARCHIVE_FILE=archive.json SUBSTACK_FEED_FILE=feed.xml node scripts/update-substack.mjs
 
 import { readFile, writeFile } from 'node:fs/promises';
 
@@ -29,16 +34,23 @@ function thumbnail(coverUrl) {
 }
 
 function cleanPost(post) {
-  return {
+  const cleaned = {
     title: (post.title || '').trim(),
     subtitle: (post.subtitle || post.description || '').trim(),
     date: post.post_date,
     url: post.canonical_url || `${SITE}/p/${post.slug}`,
     image: thumbnail(post.cover_image),
   };
+  if (post.id) cleaned.id = post.id;
+  return cleaned;
+}
+
+function archiveBatch(data) {
+  return Array.isArray(data) ? data : (data.posts || []);
 }
 
 // Every post, page by page. Each page says where the next one starts (nextCursor).
+// Substack now rejects offset=0, and the first page is `{ posts, nextCursor }`.
 async function fromArchive() {
   const posts = [];
   let cursor = null;
@@ -47,7 +59,7 @@ async function fromArchive() {
     const res = await fetch(address, { headers: HEADERS });
     if (!res.ok) throw new Error(`archive page ${page + 1}: HTTP ${res.status}`);
     const data = await res.json();
-    const batch = Array.isArray(data) ? data : (data.posts || []);
+    const batch = archiveBatch(data);
     posts.push(...batch);
     cursor = Array.isArray(data) ? null : data.nextCursor;
     if (!cursor || !batch.length) break;
@@ -55,11 +67,7 @@ async function fromArchive() {
   return posts.map(cleanPost);
 }
 
-// Backup: the public RSS feed only has the latest 20 posts, so it's merged with the saved list.
-async function fromFeed() {
-  const res = await fetch(`${SITE}/feed`, { headers: HEADERS });
-  if (!res.ok) throw new Error(`feed: HTTP ${res.status}`);
-  const xml = await res.text();
+function parseFeed(xml) {
   const field = (item, tag) => {
     const m = item.match(new RegExp(`<${tag}>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</${tag}>`));
     return m ? m[1].trim() : '';
@@ -76,6 +84,22 @@ async function fromFeed() {
   });
 }
 
+// Backup: the public RSS feed only has the latest 20 posts, so it's merged with the saved list.
+async function fromFeed() {
+  const res = await fetch(`${SITE}/feed`, { headers: HEADERS });
+  if (!res.ok) throw new Error(`feed: HTTP ${res.status}`);
+  return parseFeed(await res.text());
+}
+
+async function fromArchiveFile(path) {
+  const data = JSON.parse(await readFile(path, 'utf8'));
+  return archiveBatch(data).map(cleanPost);
+}
+
+async function fromFeedFile(path) {
+  return parseFeed(await readFile(path, 'utf8'));
+}
+
 async function readSaved() {
   try {
     const saved = JSON.parse(await readFile(OUT_FILE, 'utf8'));
@@ -90,13 +114,25 @@ let fresh = [];
 let complete = false;  // true when we read the whole archive, not just the latest 20
 try {
   if (process.env.SUBSTACK_FEED_ONLY) throw new Error('feed-only test run');
-  fresh = await fromArchive();
-  complete = true;
-  console.log(`Read ${fresh.length} posts from the Substack archive.`);
+  if (process.env.SUBSTACK_ARCHIVE_FILE) {
+    fresh = await fromArchiveFile(process.env.SUBSTACK_ARCHIVE_FILE);
+    console.log(`Read ${fresh.length} posts from ${process.env.SUBSTACK_ARCHIVE_FILE}.`);
+  } else {
+    fresh = await fromArchive();
+    complete = true;
+    console.log(`Read ${fresh.length} posts from the Substack archive.`);
+  }
 } catch (e) {
   console.log(`The archive didn't answer (${e.message}). Using the RSS feed instead.`);
-  fresh = await fromFeed();
-  console.log(`Read ${fresh.length} posts from the RSS feed.`);
+  try {
+    fresh = await fromFeed();
+    console.log(`Read ${fresh.length} posts from the RSS feed.`);
+  } catch (feedError) {
+    if (!process.env.SUBSTACK_FEED_FILE) throw feedError;
+    console.log(`The feed didn't answer (${feedError.message}). Using ${process.env.SUBSTACK_FEED_FILE}.`);
+    fresh = await fromFeedFile(process.env.SUBSTACK_FEED_FILE);
+    console.log(`Read ${fresh.length} posts from ${process.env.SUBSTACK_FEED_FILE}.`);
+  }
 }
 
 fresh = fresh.filter(p => p.title && p.url && p.date);
