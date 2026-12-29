@@ -2935,9 +2935,10 @@ async function loadSportSeriesCards() {
 
 /* ── Substack posts ──────────────────────────────────
    substack.json is every post on primosmusings.substack.com, newest first. A GitHub job
-   (.github/workflows/substack-refresh.yml) rebuilds it every 2 hours, because Substack
-   doesn't let a phone read its feed directly. Used by Bites → All posts and by the
-   "Read the newsletter" button on episodes (News Bites, NFL Recap and NFL Preview). */
+   (.github/workflows/substack-refresh.yml) adds new posts to it every 2 hours, because
+   Substack doesn't let a phone read its feed directly. On top of that, the app asks our
+   Cloudflare helper for the newest 20 posts (SUBSTACK_LATEST below). Used by Bites → All
+   posts and by the "Read the newsletter" button on episodes. */
 let substackPosts = [];
 let substackPromise = null;
 let ssFilter = 'All';
@@ -3006,16 +3007,39 @@ function prepareSubstackPost(raw) {
   };
 }
 
+// The newest 20 posts straight from Substack, through our Cloudflare helper
+// (code: workers/substack-helper.js). A new post shows up here within minutes,
+// before the 2-hourly job adds it to substack.json.
+const SUBSTACK_LATEST = 'https://primosmusings-substack.primosmusings.workers.dev/latest';
+
+function setSubstackPosts(rawPosts) {
+  substackPosts = rawPosts.map(prepareSubstackPost).filter(Boolean).sort((a, b) => b.ts - a.ts);
+  refreshEpisodeRows();
+  const allView = document.getElementById('bites-all');
+  if (allView && !allView.hidden) renderSubstackList();
+}
+
 function loadSubstackPosts() {
   if (!substackPromise) {
-    substackPromise = fetch('/substack.json', { cache: 'no-cache' })
+    const saved = fetch('/substack.json', { cache: 'no-cache' })
       .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
-      .then(data => {
-        substackPosts = (data.posts || []).map(prepareSubstackPost).filter(Boolean).sort((a, b) => b.ts - a.ts);
-        refreshEpisodeRows();
+      .then(data => data.posts || [])
+      .catch(() => []);
+    const latest = fetch(SUBSTACK_LATEST)
+      .then(res => (res.ok ? res.json() : { posts: [] }))
+      .then(data => data.posts || [])
+      .catch(() => []);
+    // Show the saved list first, then add any newer posts the helper knows about.
+    substackPromise = saved.then(savedPosts => {
+      if (savedPosts.length) setSubstackPosts(savedPosts);
+      return latest.then(latestPosts => {
+        const known = new Set(savedPosts.map(p => p.url));
+        const newer = latestPosts.filter(p => p && p.url && !known.has(p.url));
+        if (newer.length) setSubstackPosts(savedPosts.concat(newer));
+        if (!substackPosts.length) substackPromise = null;  // nothing loaded: try again next time
         return substackPosts;
-      })
-      .catch(() => { substackPromise = null; return []; });  // try again next time
+      });
+    });
   }
   return substackPromise;
 }
@@ -3084,6 +3108,7 @@ function setBitesView(view) {
   document.getElementById('bites-all-btn').setAttribute('aria-pressed', String(all));
   if (all) {
     renderSubstackFilters();
+    if (substackPosts.length) renderSubstackList();
     loadSubstackPosts().then(renderSubstackList);
   }
 }

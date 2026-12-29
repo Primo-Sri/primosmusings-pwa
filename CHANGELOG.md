@@ -4,6 +4,18 @@ All notable changes to the app are recorded here. Most recent first.
 
 ---
 
+## v74 — 2026-12-29
+- **New Substack posts now reach the app within minutes, and the 2-hourly update works again.** Substack turned out to block GitHub's servers (error 403), so the v73 job never ran; it was paused on Dec 27.
+  - New Cloudflare helper **primosmusings-substack**, next to the podcast feed helper. It reads only Primo's Substack feed (newest 20 posts) and hands it on. Code: `workers/substack-helper.js`. Substack's full post list says "Too Many Requests" to Cloudflare, but the feed answers, and the helper retries when it doesn't.
+  - The app shows `substack.json` first, then adds any newer posts from the helper. If the helper is down, nothing changes for the reader.
+  - `scripts/update-substack.mjs` reads the feed through the helper when Substack refuses, so the GitHub job can keep `substack.json` up to date again. The job is switched back on.
+  - `substack.json` now has 96 posts (3 new since v73: News Bites Dec 28 and 29, NFL Week 16 Recap).
+- **Docs brought up to date for the whole app.**
+  - New `CLAUDE.md`: the project's rules (push = deploy, ask first, pull first, bump `sw.js`, database rules from the PC with the checklist, SEO rules, Substack helper, keep docs in step).
+  - `FILE-INVENTORY.md` rewritten: it still described May 2026 (deploy by hand, a `main` branch, auto-deploy "not set up yet"). Now it covers every file, the automatic jobs, both Cloudflare helpers, the services around the app, and where to find things in `index.html` without line numbers.
+  - `WORKFLOW.md`: Substack section for the helper, a Quick Reference row for new Substack posts, Bites' two views, and where the play count lives.
+  - `README.md`: links to the other docs, the series and College pages in `page_view`, and the database-rules exception to "don't deploy by hand".
+
 ## v73 — 2026-12-27
 - **Substack in the app.** Every post on primosmusings.substack.com is now in the app, and the list updates itself.
   - **Bites → All posts:** a switch at the top of Bites (Latest issues / All posts). All posts lists every Substack post, newest first, with its picture, a Subscribe button, search, and filters (All, News Bites, NFL, Series, Other). Tapping a post opens it on Substack. Latest issues is the newsletter images, as before.

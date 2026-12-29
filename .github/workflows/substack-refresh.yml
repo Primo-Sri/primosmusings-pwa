@@ -1,7 +1,9 @@
 name: Substack posts for the app
 
-# Every 2 hours: reads every post on primosmusings.substack.com and saves the list as
-# substack.json. The app's Bites → All posts and the "Read the newsletter" buttons use it.
+# Every 2 hours: adds any new posts on primosmusings.substack.com to substack.json.
+# The app's Bites → All posts and the "Read the newsletter" buttons use it.
+# Substack blocks GitHub's servers, so the script reads the feed through our Cloudflare
+# helper (workers/substack-helper.js) when Substack refuses.
 # Commits only when the list changed. Deploys when it changed, or when the live site is
 # behind (say another deploy went out with an older list).
 # Run it by hand any time: GitHub > Actions > "Substack posts for the app" > Run workflow.

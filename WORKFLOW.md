@@ -7,7 +7,7 @@
 >
 > **Polls (NFL, golf, tennis, cricket, F1):** create them in admin.html. See **Polls**.
 >
-> **Substack posts show up in the app on their own** (Bites → All posts, and "Read the newsletter" on episodes), within about 2 hours of posting. See **Substack posts in the app**.
+> **Substack posts show up in the app on their own** (Bites → All posts, and "Read the newsletter" on episodes), within about 5 minutes of posting. See **Substack posts in the app**.
 >
 > **Finding things in admin.html:** use the bar at the bottom of the screen: **Bites** (newsletters), **Polls**, **Guests** (tag a guest) and **Top Played**. On a computer it is a rail down the left side.
 
@@ -265,15 +265,20 @@ Every post on **primosmusings.substack.com** appears in the app by itself:
 - **"Read the newsletter"** under an episode that has a matching post, on Today and in Episodes.
 - **Today → About the show**: Subscribe free and All posts. **Menu → Substack** opens All posts too.
 
-How it works: Substack doesn't let a phone read its post list, so a GitHub job, **Substack posts for the app** (`.github/workflows/substack-refresh.yml`), reads every post every 2 hours and saves the list as `substack.json` in the site. It commits and deploys only when there's something new. So a new post shows up in the app within about 2 hours.
+How it works, in two parts:
+1. **Within minutes — the Cloudflare helper.** A phone can't read Substack directly, so the app asks a small helper on Cloudflare, **primosmusings-substack** (https://primosmusings-substack.primosmusings.workers.dev/latest), for the newest 20 posts. It sits next to the podcast feed helper in the same Cloudflare account (Workers & Pages). It only ever reads Primo's Substack feed. A new post shows up in the app within about 5 minutes.
+2. **For keeps — the GitHub job.** **Substack posts for the app** (`.github/workflows/substack-refresh.yml`) runs every 2 hours and adds new posts to `substack.json` in the site, so older posts stay in the app after they drop off the newest 20. Substack blocks GitHub's servers, so the job reads the feed through the same helper. It commits and deploys only when there's something new.
+
+If the helper ever stops answering, the app still shows everything in `substack.json`; new posts just wait for the job.
 
 - **Need it sooner?** GitHub → Actions → **Substack posts for the app** → **Run workflow**. Or ask Claude to trigger it.
+- **Changing the helper:** its code is `workers/substack-helper.js` in this repo. To change it, edit that file, then in Cloudflare → Workers & Pages → **primosmusings-substack** → **Edit code**, paste the whole file over the old code and press **Deploy**. Sign in to Cloudflare in **Chrome** if Claude is doing it (Edge sign-ins aren't visible to Claude).
 - **Matching episodes to posts** happens in the app, from the titles. To keep it working, keep titles as you write them now:
   - News Bites: "News Bites" and the date ("Dec 27") in both the episode and the post. Same day matches.
   - NFL: "Recap" or "Preview" and the week ("Week 15") in both. A post that starts with "Agenda" and names the week counts as that week's preview.
   - Anything else matches when the post's title is inside the episode's title, or a one-off post shares two or more story words with an episode from the same day or two.
 - Don't edit `substack.json` by hand. The next run rewrites it.
-- If Substack's full post list ever stops answering, the job falls back to Substack's RSS feed (the latest 20 posts) and keeps every post it already had.
+- Run by hand on this PC (`node scripts/update-substack.mjs`), the script reads Substack's full post list, so it can rebuild every post from scratch if `substack.json` is ever lost. On GitHub it can only add from the newest 20.
 
 ## Database permissions (firestore.rules)
 
@@ -319,6 +324,7 @@ Good to know:
 | Newsletter (News Bites / NFL Recap / NFL Preview / College & Other Sports) | Nothing — publish in admin.html → Newsletters | Live instantly at /daily/, /nfl/, or /college/ |
 | Sport series episode (Golf, Cricket, F1, Tennis) | Nothing — add in admin.html → Bites → Sport series | Adds to the list at /golf/, /cricket/, /f1/ or /tennis/. Does not replace other episodes |
 | Poll for a big event | Nothing — create in admin.html → Polls | Live instantly on Home; gone 2 days after closing |
+| New Substack post | Nothing — publish on Substack as usual | In the app within about 5 minutes (Bites → All posts, and the matching episode's "Read the newsletter" button) |
 | New guest | `index.html` (count) · `sw.js` | Tag in admin.html — guest appears automatically |
 | Returning guest | `index.html` (count) · `sw.js` | Tag in admin.html to add the new episode |
 | Solo episode | `index.html` (count) · `sw.js` | Nothing — no tagging needed |
@@ -342,7 +348,12 @@ Good to know:
 - **App layout (since v69):** four tabs at the bottom: **Today**, **Episodes**, **Bites**, **Guests**.
   The ☰ button at the top right opens the menu: About Me, Podcast Links, Contact, Substack, Help,
   Full Website. Old `?tab=listen` and `?tab=daily` links still open Episodes and Bites.
-- **Platform stats live in different places:** Spotify for Creators total (11,970) already includes
+  **Bites** has two views (since v73): Latest issues (the newsletter images) and All posts (every
+  Substack post). Menu → Substack and Today's "All posts" button open All posts.
+- **The play count on Today** is `MANUAL_TOTAL_PLAYS` in `index.html` (12,627 as of Dec 12). The
+  Sunday 8 PM scheduled task updates it from Spotify for Creators, if Spotify is signed in in
+  Claude's browser. Or tell Claude the new number.
+- **Platform stats live in different places:** Spotify for Creators total already includes
   Apple, Amazon, iHeart and Pocket Casts downloads. YouTube is separate (YouTube Studio).
   Amazon's own dashboard: podcasters.amazon.com (show claimed Feb 2023). Followers can be added
   up across platforms; plays should not (they'd be counted twice).

@@ -4,7 +4,10 @@
 //   node scripts/update-substack.mjs
 //
 // Substack doesn't let the app read its feed from a phone (no CORS), so this job
-// reads it on GitHub and saves the list into the site instead.
+// saves the list into the site instead.
+//   On this PC it reads Substack's full post list (every post).
+//   On GitHub, Substack refuses, so it reads the feed (newest 20) through our Cloudflare
+//   helper and adds any new posts to the saved list.
 // It only rewrites the file when the list of posts actually changed.
 
 import { readFile, writeFile } from 'node:fs/promises';
@@ -55,14 +58,37 @@ async function fromArchive() {
   return posts.map(cleanPost);
 }
 
+// Where to read the RSS feed. Substack blocks GitHub's servers, so on GitHub the feed is
+// read through our Cloudflare helper (code: workers/substack-helper.js). It's listed twice
+// because Substack now and then tells Cloudflare "Too Many Requests"; a second go usually works.
+const HELPER_FEED = 'https://primosmusings-substack.primosmusings.workers.dev/feed';
+const FEED_ADDRESSES = [`${SITE}/feed`, HELPER_FEED, HELPER_FEED];
+
+function decodeEntities(text) {
+  return text.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#39;|&#x27;|&apos;/g, "'");
+}
+
+async function readFeedXml() {
+  const problems = [];
+  for (const [i, address] of FEED_ADDRESSES.entries()) {
+    if (i === 2) await new Promise(done => setTimeout(done, 15000));
+    const res = await fetch(address, { headers: HEADERS });
+    if (res.ok) {
+      console.log(`Read the feed from ${address}`);
+      return res.text();
+    }
+    problems.push(`${address}: HTTP ${res.status}`);
+  }
+  throw new Error(`feed: ${problems.join('; ')}`);
+}
+
 // Backup: the public RSS feed only has the latest 20 posts, so it's merged with the saved list.
 async function fromFeed() {
-  const res = await fetch(`${SITE}/feed`, { headers: HEADERS });
-  if (!res.ok) throw new Error(`feed: HTTP ${res.status}`);
-  const xml = await res.text();
+  const xml = await readFeedXml();
   const field = (item, tag) => {
     const m = item.match(new RegExp(`<${tag}>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</${tag}>`));
-    return m ? m[1].trim() : '';
+    return m ? decodeEntities(m[1].trim()) : '';
   };
   return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, item]) => {
     const image = (item.match(/<enclosure[^>]*url="([^"]+)"/) || [])[1] || '';
