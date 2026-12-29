@@ -4,6 +4,9 @@ All notable changes to the app are recorded here. Most recent first.
 
 ---
 
+## v74 — 2026-12-29
+- **Substack list brought up to date, with a fallback when it is stale.** `substack.json` now includes the posts published after Dec 27 (News Bites for Dec 28 and Dec 29, and the Week 16 NFL recap). If that list falls behind again, a new episode still gets **Read the newsletter** from the saved newsletter link, or from the Substack link in the episode description when that link matches the same day or week. A copied link, such as the Week 13 recap pointing at that day's News Bites, is ignored. The GitHub refresh job is still blocked by Substack (HTTP 403), so the list is updated by running `node scripts/update-substack.mjs` on a machine Substack answers.
+
 ## v73 — 2026-12-27
 - **Substack in the app.** Every post on primosmusings.substack.com is now in the app, and the list updates itself.
   - **Bites → All posts:** a switch at the top of Bites (Latest issues / All posts). All posts lists every Substack post, newest first, with its picture, a Subscribe button, search, and filters (All, News Bites, NFL, Series, Other). Tapping a post opens it on Substack. Latest issues is the newsletter images, as before.

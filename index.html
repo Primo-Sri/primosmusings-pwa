@@ -1600,6 +1600,7 @@ window.addEventListener('DOMContentLoaded', () => {
   if (!epLoaded) loadEpisodes();
   loadTrending();
   loadDailyBiteCard();
+  getNewsletters();
   loadPolls();
 });
 
@@ -2169,16 +2170,21 @@ async function loadEpisodes() {
     }
 
     // Keep ALL episodes in memory for search + guest matching
-    loadedEpisodes = items.map((item, i) => ({
-      num:   items.length - i,
-      title: item.title,
-      desc:  stripTags(item.desc).substring(0, 160),
-      pub:   fmtDate(item.pub),
-      ts:    Date.parse(item.pub) || 0,
-      dur:   item.dur,
-      link:  item.link,
-      audio: item.audio || '',
-    }));
+    loadedEpisodes = items.map((item, i) => {
+      const fullDesc = stripTags(item.desc);
+      return {
+        num:   items.length - i,
+        title: item.title,
+        desc:  fullDesc.substring(0, 160),
+        // The Substack link sits at the end of the description, past the 160-character cut.
+        substackHint: extractSubstackHint(fullDesc),
+        pub:   fmtDate(item.pub),
+        ts:    Date.parse(item.pub) || 0,
+        dur:   item.dur,
+        link:  item.link,
+        audio: item.audio || '',
+      };
+    });
 
     saveCachedEpisodes(loadedEpisodes.slice(0, 30));
     // Cache recent 100 for admin.html (Firestore format uses raw pub string)
@@ -2634,11 +2640,18 @@ function newsSafeLink(url) {
    an NFL Preview episode ↔ the NFL Preview, and a college-football, golf, tennis or chess episode ↔
    College & Other Sports (within 3 days, since those are not daily). */
 let newsMetaPromise = null;
+let savedNewsletters = [];  // latest issue of each kind, including its Substack link
 function getNewsletters() {
   if (!newsMetaPromise) {
     if (typeof firebase === 'undefined' || !firebase.firestore) return Promise.resolve([]);
     newsMetaPromise = firebase.firestore().collection('newsletters').get()
-      .then(readNewsletters)
+      .then(snap => {
+        savedNewsletters = readNewsletters(snap);
+        mergeNewsletterPosts();
+        refreshEpisodeRows();
+        if (!document.getElementById('bites-all')?.hidden) renderSubstackList();
+        return savedNewsletters;
+      })
       .catch(() => { newsMetaPromise = null; return []; });  // try again next time
   }
   return newsMetaPromise;
@@ -2937,9 +2950,13 @@ async function loadSportSeriesCards() {
    substack.json is every post on primosmusings.substack.com, newest first. A GitHub job
    (.github/workflows/substack-refresh.yml) rebuilds it every 2 hours, because Substack
    doesn't let a phone read its feed directly. Used by Bites → All posts and by the
-   "Read the newsletter" button on episodes (News Bites, NFL Recap and NFL Preview). */
+   "Read the newsletter" button on episodes (News Bites, NFL Recap and NFL Preview).
+   If that list is stale, a new episode still gets its button from the saved newsletter
+   link in Firestore, or from a Substack link in the episode description when that link
+   clearly belongs to the same episode. */
 let substackPosts = [];
 let substackPromise = null;
+let substackJsonNewestTs = 0;  // newest post in substack.json, before newsletter fallbacks are merged
 let ssFilter = 'All';
 let ssShown = 20;
 const SS_PAGE_SIZE = 20;
@@ -2994,6 +3011,7 @@ function prepareSubstackPost(raw) {
   const sameYear = new Date(ts).getFullYear() === new Date().getFullYear();
   return {
     title: raw.title, subtitle: raw.subtitle || '', url, image: newsSafeLink(raw.image || ''), ts, kind,
+    id: Number(raw.id) || 0,
     group: kind.startsWith('nfl') ? 'nfl' : kind,
     label: SS_LABELS[kind],
     short: substackShortTitle(raw.title, kind),
@@ -3012,10 +3030,12 @@ function loadSubstackPosts() {
       .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
       .then(data => {
         substackPosts = (data.posts || []).map(prepareSubstackPost).filter(Boolean).sort((a, b) => b.ts - a.ts);
+        substackJsonNewestTs = substackPosts[0] ? substackPosts[0].ts : 0;
+        mergeNewsletterPosts();
         refreshEpisodeRows();
         return substackPosts;
       })
-      .catch(() => { substackPromise = null; return []; });  // try again next time
+      .catch(() => { substackPromise = null; mergeNewsletterPosts(); refreshEpisodeRows(); return substackPosts; });  // try again next time
   }
   return substackPromise;
 }
@@ -3060,10 +3080,142 @@ function substackPostForEpisode(ep) {
   return near.find(p => p.group === 'other' && [...storyWords(p.title)].filter(w => epWords.has(w)).length >= 2) || null;
 }
 
-function substackReadLink(ep) {
+function postUrlKey(url) {
+  try {
+    const u = new URL(url);
+    return (u.origin + u.pathname).replace(/\/$/, '').toLowerCase();
+  } catch (e) {
+    return String(url || '').split('?')[0].replace(/\/$/, '').toLowerCase();
+  }
+}
+
+// Latest newsletter issues saved in Firestore, added to All posts when substack.json
+// does not have them yet.
+function mergeNewsletterPosts() {
+  const extras = savedNewsletters.map(issue => prepareSubstackPost({
+    title: issue.headline || NEWS_KINDS[issue.kind]?.name || '',
+    subtitle: '',
+    date: issue.date ? issue.date + 'T12:00:00.000Z' : '',
+    url: issue.link || '',
+    image: '',
+  })).filter(Boolean);
+  if (!extras.length) return;
+  const have = new Set(substackPosts.map(p => postUrlKey(p.url)));
+  extras.forEach(p => {
+    if (!have.has(postUrlKey(p.url))) {
+      substackPosts.push(p);
+      have.add(postUrlKey(p.url));
+    }
+  });
+  substackPosts.sort((a, b) => b.ts - a.ts);
+}
+
+function extractSubstackHint(text) {
+  const urls = String(text || '').match(/https?:\/\/[^\s<>"']+/g) || [];
+  for (let i = urls.length - 1; i >= 0; i--) {
+    const cleaned = urls[i].replace(/[),.;]+$/, '');
+    if (isPrimosSubstackUrl(cleaned)) return cleaned;
+  }
+  return '';
+}
+
+function isPrimosSubstackUrl(url) {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
+    const host = u.hostname.replace(/^www\./, '');
+    if (host === 'primosmusings.substack.com' && /^\/p\/[^/]+/.test(u.pathname)) return true;
+    return (host === 'substack.com') && /primosmusings/.test(u.pathname) && /\/note\/p-\d+/.test(u.pathname);
+  } catch (e) {
+    return false;
+  }
+}
+
+function slugFromSubstackUrl(url) {
+  try {
+    const m = new URL(url).pathname.match(/^\/p\/([^/]+)/);
+    return m ? decodeURIComponent(m[1]).toLowerCase() : '';
+  } catch (e) {
+    return '';
+  }
+}
+
+function noteIdFromUrl(url) {
+  const m = String(url || '').match(/\/note\/p-(\d+)/);
+  return m ? Number(m[1]) : 0;
+}
+
+function canonicalPostUrl(url) {
+  const slug = slugFromSubstackUrl(url);
+  return slug ? 'https://primosmusings.substack.com/p/' + slug : '';
+}
+
+// A description link is used only when its slug matches this episode's kind and day/week.
+// That rejects a copied link, such as the Week 13 recap pointing at that day's News Bites.
+function slugFitsEpisode(ep, slug) {
+  if (!ep || !slug) return false;
+  const kind = newsKindForEpisode(ep.title);
+  if (kind === 'daily') {
+    if (!slug.includes('news-bites')) return false;
+    const titled = titleMonthDay(ep.title);
+    const et = dailyEtDate(ep.ts);
+    const months = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+    const [, month, day] = et.split('-').map(Number);
+    const etDay = months[month - 1] + '-' + day;
+    return slug.includes(titled || etDay);
+  }
+  if (kind === 'nflRecap') {
+    if (slug.includes('news-bites') || !/\brecap\b/.test(slug.replace(/-/g, ' '))) return false;
+    const week = weekNumber(ep.title);
+    return !week || slug.includes('week-' + week);
+  }
+  if (kind === 'nflPreview') {
+    if (slug.includes('news-bites') || slug.includes('recap')) return false;
+    if (!(slug.includes('preview') || slug.includes('agenda'))) return false;
+    const week = weekNumber(ep.title);
+    return !week || slug.includes('week-' + week);
+  }
+  return false;
+}
+
+function newsletterLinkForEpisode(ep) {
+  const issue = savedNewsletters.find(i => episodeMatchesNewsletter(ep, i));
+  return newsSafeLink(issue && issue.link || '');
+}
+
+function descriptionLinkForEpisode(ep) {
+  const hint = ep && (ep.substackHint || extractSubstackHint(ep.desc || ''));
+  if (!hint) return '';
+  const slug = slugFromSubstackUrl(hint);
+  if (slug) return slugFitsEpisode(ep, slug) ? canonicalPostUrl(hint) : '';
+
+  const id = noteIdFromUrl(hint);
+  if (!id) return '';
+  const known = substackPosts.find(p => p.id === id);
+  if (known) return slugFitsEpisode(ep, slugFromSubstackUrl(known.url)) ? known.url : '';
+
+  // A note link whose post is not in the saved list yet. Use it only for a newsletter
+  // episode newer than that list, and never when a different kind of episode shares it.
+  const kind = newsKindForEpisode(ep.title);
+  if (!['daily', 'nflRecap', 'nflPreview'].includes(kind)) return '';
+  if (substackJsonNewestTs && ep.ts && ep.ts <= substackJsonNewestTs) return '';
+  const shared = loadedEpisodes.some(other => other !== ep
+    && (other.substackHint || '') === hint
+    && newsKindForEpisode(other.title) !== kind);
+  if (shared) return '';
+  return hint;
+}
+
+function substackUrlForEpisode(ep) {
   const post = substackPostForEpisode(ep);
-  if (!post) return '';
-  return `<a class="ep-row2-read" href="${escAttr(post.url)}" target="_blank" rel="noopener">
+  if (post) return post.url;
+  return newsletterLinkForEpisode(ep) || descriptionLinkForEpisode(ep);
+}
+
+function substackReadLink(ep) {
+  const url = substackUrlForEpisode(ep);
+  if (!url) return '';
+  return `<a class="ep-row2-read" href="${escAttr(url)}" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Read the newsletter</a>`;
 }
 
