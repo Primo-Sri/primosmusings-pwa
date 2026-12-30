@@ -4,6 +4,13 @@ All notable changes to the app are recorded here. Most recent first.
 
 ---
 
+## v75 — 2026-12-30
+- **The Substack job rides out Substack's busy spells instead of failing.** On Dec 30 at 11:57 UTC a run failed: Substack told our Cloudflare helper "Too Many Requests" through every retry (the runs before and after were fine, and the app kept showing new posts).
+  - `scripts/update-substack.mjs` now tries the helper 4 times over about 2½ minutes, not twice in 15 seconds.
+  - If Substack still refuses, the run ends with a yellow warning and changes nothing. The next run, 2 hours later, catches up (the feed always holds the newest 20 posts).
+  - It still fails, and GitHub emails, if the newest saved post is 3 days old, because then something is really wrong.
+  - `substack.json`: 97 posts (adds News Bites Dec 30).
+
 ## v74 — 2026-12-29
 - **New Substack posts now reach the app within minutes, and the 2-hourly update works again.** Substack turned out to block GitHub's servers (error 403), so the v73 job never ran; it was paused on Dec 27.
   - New Cloudflare helper **primosmusings-substack**, next to the podcast feed helper. It reads only Primo's Substack feed (newest 20 posts) and hands it on. Code: `workers/substack-helper.js`. Substack's full post list says "Too Many Requests" to Cloudflare, but the feed answers, and the helper retries when it doesn't.

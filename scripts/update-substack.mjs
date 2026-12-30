@@ -59,10 +59,18 @@ async function fromArchive() {
 }
 
 // Where to read the RSS feed. Substack blocks GitHub's servers, so on GitHub the feed is
-// read through our Cloudflare helper (code: workers/substack-helper.js). It's listed twice
-// because Substack now and then tells Cloudflare "Too Many Requests"; a second go usually works.
+// read through our Cloudflare helper (code: workers/substack-helper.js). Substack sometimes
+// tells Cloudflare "Too Many Requests" for a few minutes, so the helper is tried several
+// times, waiting longer each time (about 2½ minutes in all).
 const HELPER_FEED = 'https://primosmusings-substack.primosmusings.workers.dev/feed';
-const FEED_ADDRESSES = [`${SITE}/feed`, HELPER_FEED, HELPER_FEED];
+const FEED_TRIES = [
+  { address: `${SITE}/feed`, waitFirst: 0 },
+  { address: HELPER_FEED, waitFirst: 0 },
+  { address: HELPER_FEED, waitFirst: 20 },
+  { address: HELPER_FEED, waitFirst: 45 },
+  { address: HELPER_FEED, waitFirst: 90 },
+];
+const STALE_DAYS = 3;  // Primo posts daily, so no new post for this long means something's wrong
 
 function decodeEntities(text) {
   return text.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
@@ -71,14 +79,21 @@ function decodeEntities(text) {
 
 async function readFeedXml() {
   const problems = [];
-  for (const [i, address] of FEED_ADDRESSES.entries()) {
-    if (i === 2) await new Promise(done => setTimeout(done, 15000));
-    const res = await fetch(address, { headers: HEADERS });
-    if (res.ok) {
-      console.log(`Read the feed from ${address}`);
-      return res.text();
+  for (const { address, waitFirst } of FEED_TRIES) {
+    if (waitFirst) {
+      console.log(`Waiting ${waitFirst}s before trying the helper again…`);
+      await new Promise(done => setTimeout(done, waitFirst * 1000));
     }
-    problems.push(`${address}: HTTP ${res.status}`);
+    try {
+      const res = await fetch(address, { headers: HEADERS });
+      if (res.ok) {
+        console.log(`Read the feed from ${address}`);
+        return res.text();
+      }
+      problems.push(`${address}: HTTP ${res.status}`);
+    } catch (e) {
+      problems.push(`${address}: ${e.message}`);
+    }
   }
   throw new Error(`feed: ${problems.join('; ')}`);
 }
@@ -121,7 +136,22 @@ try {
   console.log(`Read ${fresh.length} posts from the Substack archive.`);
 } catch (e) {
   console.log(`The archive didn't answer (${e.message}). Using the RSS feed instead.`);
-  fresh = await fromFeed();
+  try {
+    fresh = await fromFeed();
+  } catch (feedError) {
+    // Usually Substack refusing Cloudflare for a while. The feed holds the newest 20 posts,
+    // so the next run (2 hours later) picks up anything missed. Only fail (which emails Primo)
+    // when the saved list has also gone stale, because then something is really wrong.
+    const newest = saved.length ? Math.max(...saved.map(p => Date.parse(p.date) || 0)) : 0;
+    const daysOld = (Date.now() - newest) / 86400000;
+    if (daysOld < STALE_DAYS) {
+      console.log(`::warning::Couldn't read Substack this time (${feedError.message}). ` +
+        `Newest saved post is ${daysOld.toFixed(1)} days old, so leaving substack.json as it is; the next run will catch up.`);
+      process.exit(0);
+    }
+    console.log(`Couldn't read Substack, and the newest saved post is ${daysOld.toFixed(1)} days old.`);
+    throw feedError;
+  }
   console.log(`Read ${fresh.length} posts from the RSS feed.`);
 }
 

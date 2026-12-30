@@ -272,6 +272,7 @@ How it works, in two parts:
 If the helper ever stops answering, the app still shows everything in `substack.json`; new posts just wait for the job.
 
 - **Need it sooner?** GitHub → Actions → **Substack posts for the app** → **Run workflow**. Or ask Claude to trigger it.
+- **A yellow warning on a run is fine.** Substack sometimes refuses the helper for a few minutes ("Too Many Requests"). The job tries for about 2½ minutes, then gives up for that run without changing anything; the next run catches up. It only fails (red, and GitHub emails you) if the newest saved post is 3 days old. Then ask Claude to look.
 - **Changing the helper:** its code is `workers/substack-helper.js` in this repo. To change it, edit that file, then in Cloudflare → Workers & Pages → **primosmusings-substack** → **Edit code**, paste the whole file over the old code and press **Deploy**. Sign in to Cloudflare in **Chrome** if Claude is doing it (Edge sign-ins aren't visible to Claude).
 - **Matching episodes to posts** happens in the app, from the titles. To keep it working, keep titles as you write them now:
   - News Bites: "News Bites" and the date ("Dec 27") in both the episode and the post. Same day matches.

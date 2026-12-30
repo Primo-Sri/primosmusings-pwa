@@ -1,4 +1,4 @@
-const CACHE_NAME = 'primosmusings-v74';
+const CACHE_NAME = 'primosmusings-v75';
 const STATIC_ASSETS = [
   '/icon-192.png',
   '/icon-512.png',
