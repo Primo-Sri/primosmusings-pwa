@@ -4,6 +4,13 @@ All notable changes to the app are recorded here. Most recent first.
 
 ---
 
+## v76 — 2027-01-01
+- **Security fix: strangers can no longer plant code in the admin page.** Anyone could write titles into the episode cache and play counts, and admin showed them as raw web code. A check of the live data on Jan 1 found no code-like text in the play counts, episode cache, guest tags, newsletters, sport series or polls.
+  - `admin.html` shows all stored text as plain text, and loads its episode list (newest 100) straight from the podcast feed helper instead of the Firestore copy.
+  - `index.html` no longer writes that copy. Transcript search results are shown as plain text too.
+  - `firestore.rules`: only Primo's own account (by User UID) can publish, edit or delete, not just anyone signed in. A listener can only add one play at a time. Only the admin can read the play counts. The episode cache is closed.
+- **Go-live order:** push first (new admin page), check admin works, then deploy the rules from the PC.
+
 ## v75 — 2026-12-30
 - **The Substack job rides out Substack's busy spells instead of failing.** On Dec 30 at 11:57 UTC a run failed: Substack told our Cloudflare helper "Too Many Requests" through every retry (the runs before and after were fine, and the app kept showing new posts).
   - `scripts/update-substack.mjs` now tries the helper 4 times over about 2½ minutes, not twice in 15 seconds.

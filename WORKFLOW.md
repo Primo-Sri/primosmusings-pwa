@@ -291,6 +291,8 @@ firebase deploy --only firestore:rules --project primosmusings-b47f7
 
 That command changes only the permissions, never the website. The GitHub job **Deploy Firestore rules** can't do it: Google refuses it ("The caller does not have permission"), because the GitHub robot account isn't allowed to change rules. That is why Sport series didn't save from Dec 15 until the rules went out on Dec 21.
 
+**Who counts as the admin:** one exact account, listed by its User UID in `isAdmin()` at the top of `firestore.rules`. If you ever make a new admin login, its UID has to go there and the rules have to be deployed, or publishing fails with a permission error. The UID is in the Firebase console → Authentication → Users. It is not a password.
+
 ## SEO Pages — Automatic, Nothing To Do
 
 Every episode has its own page at `primosmusings.web.app/episodes/`, so Google can find it.

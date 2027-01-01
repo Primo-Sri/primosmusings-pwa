@@ -485,6 +485,7 @@ if (!firebase.apps.length) {
 <script>
 const RSS_URL  = 'https://primosmusings-rss.primosmusings.workers.dev/';
 const PROXIES  = [
+  u => u,  // direct: our helper allows it, so this normally works first time
   u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
   u => `https://corsproxy.io/?${encodeURIComponent(u)}`,
   u => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
@@ -535,9 +536,9 @@ function signOut() {
   document.getElementById('error-msg').style.display   = 'none';
 }
 
-// ── Main loader — Firestore first, RSS fallback ────────────────────────
-// Episodes are cached in Firestore by the main app after every RSS load.
-// This means admin.html never needs external CORS proxies on normal use.
+// ── Main loader — guest tags from Firestore, episodes from the podcast feed ──
+// The episode list used to come from a Firestore copy that any visitor could
+// write to. It now comes straight from the feed (v76).
 async function loadAdminData() {
   if (typeof firebase === 'undefined') { loadRSS(); return; }
 
@@ -549,35 +550,17 @@ async function loadAdminData() {
   try {
     db = firebase.firestore();
 
-    // Load tags and episode cache in parallel
-    const [tagsSnap, cacheDoc] = await Promise.all([
-      db.collection('episodeTags').get(),
-      db.collection('cache').doc('recentEpisodes').get(),
-    ]);
+    const tagsSnap = await db.collection('episodeTags').get();
 
+    tagsByUrl = {};
     tagsSnap.forEach(doc => {
       const d = doc.data();
       if (!d.episodeUrl) return;
       if (!tagsByUrl[d.episodeUrl]) tagsByUrl[d.episodeUrl] = [];
       tagsByUrl[d.episodeUrl].push({ id: doc.id, guestName: d.guestName });
     });
+  } catch(e) { /* Firestore unavailable — still show the episodes */ }
 
-    const cached = cacheDoc.exists ? (cacheDoc.data().episodes || []) : [];
-    if (cached.length > 0) {
-      // Great — use Firestore cache (fast, no external requests)
-      episodes = cached.map(e => ({
-        title: e.title,
-        url:   e.url,
-        pub:   fmtDate(e.pub),
-        year:  new Date(e.pub).getFullYear() || new Date().getFullYear(),
-      }));
-      renderEpisodeList();
-      return;
-    }
-  } catch(e) { /* Firestore unavailable — try RSS */ }
-
-  // No Firestore cache yet — fall back to RSS proxies.
-  // Cache is populated the first time you open the main app.
   loadRSS();
 }
 
@@ -592,14 +575,14 @@ async function loadPlayStats() {
       return;
     }
     let total = 0;
-    snap.forEach(d => total += (d.data().count || 0));
+    snap.forEach(d => total += (Number(d.data().count) || 0));
     el.innerHTML = snap.docs.map((doc, i) => {
       const d = doc.data();
       const when = d.lastPlayed?.toDate ? d.lastPlayed.toDate().toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '';
       return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #1e1e1e">
         <span style="color:#e8aa30;font-weight:800;font-size:.8rem;width:18px">${i+1}</span>
-        <span style="flex:1;font-size:.82rem;line-height:1.35">${d.title}</span>
-        <span style="color:#1DB954;font-weight:800;font-size:.85rem;white-space:nowrap">${d.count || 0}×</span>
+        <span style="flex:1;font-size:.82rem;line-height:1.35">${escHtml(d.title)}</span>
+        <span style="color:#1DB954;font-weight:800;font-size:.85rem;white-space:nowrap">${Number(d.count) || 0}×</span>
         <span style="color:rgba(255,255,255,.3);font-size:.7rem;white-space:nowrap">${when}</span>
       </div>`;
     }).join('');
@@ -608,9 +591,7 @@ async function loadPlayStats() {
   }
 }
 
-// ── Manual refresh — bypasses the Firestore cache and pulls live from RSS.
-// Use this right after publishing a new episode so it shows up immediately,
-// instead of waiting for someone to open the main app first.
+// ── Manual refresh — pulls the feed again, right after publishing an episode.
 async function refreshEpisodes() {
   const btn    = document.getElementById('refresh-btn');
   const status = document.getElementById('refresh-status');
@@ -636,9 +617,28 @@ async function refreshEpisodes() {
   btn.textContent = '↻ Refresh';
 }
 
-// ── RSS fallback (rss2json first, then XML proxies) ─────────────────────
+// ── Load episodes from the podcast feed ─────────────────────────────────
+// Our own feed helper first, then the public proxies, then rss2json (10 items only).
 async function loadRSS() {
-  // Try rss2json — same fix as the main app
+  for (const proxy of PROXIES) {
+    try {
+      const res  = await fetch(proxy(RSS_URL), { signal: AbortSignal.timeout(8000) });
+      if (!res.ok) continue;
+      const text = await res.text();
+      if (!text.includes('<rss') && !text.includes('<channel')) continue;
+      const doc   = new DOMParser().parseFromString(text, 'text/xml');
+      const items = [...doc.querySelectorAll('item')].slice(0, 100);
+      episodes = items.map(item => ({
+        title: clean(item.querySelector('title')?.textContent || 'Untitled'),
+        url:   clean(item.querySelector('link')?.textContent  || item.querySelector('guid')?.textContent || ''),
+        pub:   fmtDate(item.querySelector('pubDate')?.textContent || ''),
+        year:  new Date(item.querySelector('pubDate')?.textContent || '').getFullYear() || new Date().getFullYear(),
+      }));
+      renderEpisodeList();
+      return;
+    } catch(e) { /* try next proxy */ }
+  }
+
   try {
     const res = await fetch(
       `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(RSS_URL)}`,
@@ -659,30 +659,11 @@ async function loadRSS() {
     }
   } catch(e) {}
 
-  for (const proxy of PROXIES) {
-    try {
-      const res  = await fetch(proxy(RSS_URL), { signal: AbortSignal.timeout(8000) });
-      if (!res.ok) continue;
-      const text = await res.text();
-      if (!text.includes('<rss') && !text.includes('<channel')) continue;
-      const doc   = new DOMParser().parseFromString(text, 'text/xml');
-      const items = [...doc.querySelectorAll('item')].slice(0, 30);
-      episodes = items.map(item => ({
-        title: clean(item.querySelector('title')?.textContent || 'Untitled'),
-        url:   clean(item.querySelector('link')?.textContent  || ''),
-        pub:   fmtDate(item.querySelector('pubDate')?.textContent || ''),
-        year:  new Date(item.querySelector('pubDate')?.textContent || '').getFullYear() || new Date().getFullYear(),
-      }));
-      renderEpisodeList();
-      return;
-    } catch(e) { /* try next proxy */ }
-  }
   // All sources failed
   document.getElementById('loading-msg').style.display = 'none';
   document.getElementById('error-msg').innerHTML =
     'Could not load episodes.<br><br>' +
-    '<strong>Quick fix:</strong> Open the <a href="/" style="color:#e8aa30">main app</a> first, ' +
-    'then come back here. Episodes will load instantly after that.<br><br>' +
+    'Check your connection, wait a minute, then try again.<br><br>' +
     '<button onclick="loadAdminData()" style="background:#e8aa30;color:#000;border:none;border-radius:8px;padding:10px 20px;font-weight:700;cursor:pointer">Try again</button>';
   document.getElementById('error-msg').style.display = 'block';
 }
@@ -697,9 +678,9 @@ function renderEpisodeList() {
     return `
       <div class="ep-card${tagged ? ' tagged' : ''}" id="card-${i}">
         <div class="ep-header" onclick="toggleCard(${i})">
-          <span class="ep-date">${ep.pub}</span>
-          <span class="ep-title">${ep.title}</span>
-          ${tagged ? `<span class="ep-badge">${badgeText}</span>` : ''}
+          <span class="ep-date">${escHtml(ep.pub)}</span>
+          <span class="ep-title">${escHtml(ep.title)}</span>
+          ${tagged ? `<span class="ep-badge">${escHtml(badgeText)}</span>` : ''}
         </div>
         <div class="ep-body">
           <label>Guests</label>
@@ -723,7 +704,7 @@ function renderEpisodeList() {
 
 function renderChips(tags, idx) {
   return tags.map(t => `
-    <span class="guest-chip">${escHtml(t.guestName)}<button onclick="removeGuestTag(${idx},'${t.id}')" title="Remove">✕</button></span>
+    <span class="guest-chip">${escHtml(t.guestName)}<button data-tag="${escHtml(t.id)}" onclick="removeGuestTag(${idx}, this.dataset.tag)" title="Remove">✕</button></span>
   `).join('');
 }
 
@@ -833,7 +814,11 @@ function showConfirm(idx, msg) {
 }
 
 function clean(s)   { return s.replace(/<!\[CDATA\[|\]\]>/g, '').trim(); }
-function escHtml(s) { return s.replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+// Shows stored text as plain text, so code hidden in a title can't run.
+function escHtml(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 
 // ── Transcript upload ────────────────────────────────────────────────────
 function parseSRT(raw) {

@@ -2181,10 +2181,6 @@ async function loadEpisodes() {
     }));
 
     saveCachedEpisodes(loadedEpisodes.slice(0, 30));
-    // Cache recent 100 for admin.html (Firestore format uses raw pub string)
-    cacheEpisodesInFirestore(items.slice(0, 100).map(e => ({
-      title: e.title, url: e.link, pub: e.pub
-    })));
 
     loading.style.display = 'none';
     // Shows 25 at a time; "Show more" and the sport filters cover the whole feed
@@ -2415,7 +2411,9 @@ function getExcerpt(text, term) {
   const start = Math.max(0, idx - 75);
   const end   = Math.min(text.length, idx + term.length + 75);
   let ex = (start > 0 ? '…' : '') + text.substring(start, end) + (end < text.length ? '…' : '');
-  return ex.replace(new RegExp('(' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), '<mark>$1</mark>');
+  // Split on the search term first, so each piece can be shown as plain text.
+  return ex.split(new RegExp('(' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'))
+    .map((part, i) => i % 2 ? `<mark>${escHtml(part)}</mark>` : escHtml(part)).join('');
 }
 
 async function searchTranscripts(q) {
@@ -2438,7 +2436,7 @@ async function searchTranscripts(q) {
       return `<div class="search-result-item" onclick="searchGo(${idx})">
         <div class="sri-avatar transcript">🎤</div>
         <div class="sri-info">
-          <div class="sri-title">${d.episodeTitle}</div>
+          <div class="sri-title">${escHtml(d.episodeTitle)}</div>
           <div class="sri-excerpt">${excerpt}</div>
         </div>
         <span class="sri-go">›</span>
@@ -3427,20 +3425,6 @@ if (!firebase.apps.length) {
 }
 </script>
 <script>
-// Save recent episodes to Firestore so admin.html can load them directly.
-// Called silently after every successful RSS fetch — non-blocking.
-// items is now a plain array of { title, url, pub } objects
-async function cacheEpisodesInFirestore(items) {
-  try {
-    const db = firebase.firestore();
-    const episodes = items.filter(e => e.title && e.url);
-    await db.collection('cache').doc('recentEpisodes').set({
-      episodes,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-    });
-  } catch(e) { /* non-fatal */ }
-}
-
 // Best guess at an episode's sport from its title, using the same names as the sport filter.
 function sportFromTitle(title) {
   const t = (title || '').toLowerCase();

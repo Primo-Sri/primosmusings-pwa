@@ -2,30 +2,41 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // The admin is one exact account, not just "anyone signed in".
+    // The ID is Primo's User UID from Firebase console → Authentication → Users.
+    // It is not a password, so it's fine for it to be in this public repo.
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == 'gTF2VcgEVEdJtnweP7oxaiQ5cLJ3';
+    }
+
     // Guest tags — anyone can read (main app displays them),
     // only signed-in admin can write
     match /episodeTags/{doc} {
       allow read:  if true;
-      allow write: if request.auth != null;
-    }
-
-    // Episode cache — written by the main app (no auth), read by admin
-    match /cache/{doc} {
-      allow read:  if true;
-      allow write: if true;
+      allow write: if isAdmin();
     }
 
     // Transcripts — public read (search), auth-only write (admin upload)
     match /transcripts/{doc} {
       allow read:  if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
 
-    // Play stats — incremented by the main app on every play (no auth),
-    // read by admin for analytics
+    // Play stats — a listener's phone can only add ONE play at a time, and can't
+    // touch anything else or delete a record. Only the admin can read the list.
+    function isPlayRecord() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['title', 'count', 'lastPlayed'])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 500
+        && d.lastPlayed == request.time;
+    }
     match /playStats/{doc} {
-      allow read:  if true;
-      allow write: if true;
+      allow read:   if isAdmin();
+      allow create: if isPlayRecord() && request.resource.data.count == 1;
+      allow update: if isPlayRecord()
+                    && request.resource.data.count == resource.data.count + 1
+                    && request.resource.data.title.trim().lower() == resource.data.title.trim().lower();
+      allow delete: if isAdmin();
     }
 
     // Daily Bite newsletter — anyone can read (the /daily/ page and the
@@ -33,11 +44,11 @@ service cloud.firestore {
     // dailyBites = date + headline; dailyBiteImages = the image itself.
     match /dailyBites/{doc} {
       allow read:  if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
     match /dailyBiteImages/{doc} {
       allow read:  if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
 
     // Newsletters (Daily Bite, NFL Recap, NFL Preview) — one slot each, named
@@ -45,11 +56,11 @@ service cloud.firestore {
     // newsletters = date + headline + Substack link; newsletterImages = the image.
     match /newsletters/{doc} {
       allow read:  if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
     match /newsletterImages/{doc} {
       allow read:  if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
 
     // Sport series (Golf, Cricket, F1, Tennis). Many episodes at once.
@@ -58,11 +69,11 @@ service cloud.firestore {
     // sportEpisodeImages = the image.
     match /sportEpisodes/{doc} {
       allow read:  if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
     match /sportEpisodeImages/{doc} {
       allow read:  if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
 
     // Polls — anyone can read. Only the signed-in admin creates, edits or removes them.
@@ -86,8 +97,8 @@ service cloud.firestore {
     }
     match /polls/{pollId} {
       allow read: if true;
-      allow create, delete: if request.auth != null;
-      allow update: if request.auth != null || isOneVote();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || isOneVote();
     }
 
   }
