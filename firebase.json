@@ -6,6 +6,10 @@
       "ignore": [
         "firebase.json",
         ".*",
+        "**/.*",
+        "**/.*/**",
+        "gha-creds-*.json",
+        "*.md",
         "github-upload.html",
         "firestore.rules"
       ],
