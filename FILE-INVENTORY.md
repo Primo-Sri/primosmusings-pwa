@@ -73,7 +73,7 @@ What every file is, where the app lives, and the services around it. Last full r
 
 | File | Purpose | Last Modified |
 |---|---|---|
-| `firebase.json` | Firebase Hosting settings: `no-cache` for sw.js, substack.json and every page so people always get the latest version; rewrites so `/nfl/` and `/college/` serve the newsletter page, and `/golf/`, `/cricket/`, `/f1/` and `/tennis/` serve the series page | Dec 2026 |
+| `firebase.json` | Firebase Hosting settings: `no-cache` for sw.js, substack.json and every page so people always get the latest version; rewrites so `/nfl/` and `/college/` serve the newsletter page, and `/golf/`, `/cricket/`, `/f1/` and `/tennis/` serve the series page; and the list of files that must never go on the website | Jan 2027 |
 | `.firebaserc` | Links this folder to the Firebase project `primosmusings-b47f7` | — |
 | `firestore.rules` | Who may read and write each part of the database. **Not deployed by push** — deployed from this PC (see WORKFLOW.md → Database permissions) | Dec 2026 |
 | `.github/workflows/deploy.yml` | Every push to `master` deploys hosting to `primosmusings-b47f7` | — |
@@ -97,7 +97,7 @@ firebase deploy --only firestore:rules --project primosmusings-b47f7
 ```
 On this PC, Firebase commands need `NODE_OPTIONS=--use-system-ca` first (security software on the PC intercepts secure connections).
 
-**Files excluded from deploy** (defined in `firebase.json`): `firebase.json`, all dotfiles (`.*`, so `.github/` and `.firebaserc`), `github-upload.html`, `firestore.rules`.
+**Files excluded from deploy** (defined in `firebase.json`): `firebase.json`, all hidden files and folders (`.*`, `**/.*`, `**/.*/**`, so `.git/`, `.github/` and `.firebaserc`), `gha-creds-*.json` (the sign-in file GitHub makes while publishing), the notes (`*.md`), `github-upload.html`, `firestore.rules`.
 
 ---
 

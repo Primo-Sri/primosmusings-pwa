@@ -293,6 +293,23 @@ That command changes only the permissions, never the website. The GitHub job **D
 
 **Who counts as the admin:** one exact account, listed by its User UID in `isAdmin()` at the top of `firestore.rules`. If you ever make a new admin login, its UID has to go there and the rules have to be deployed, or publishing fails with a permission error. The UID is in the Firebase console → Authentication → Users. It is not a password.
 
+## The key GitHub publishes with
+
+GitHub signs in to Google with a key to publish the site. You don't need to do anything with it day to day.
+
+- **Where it is:** GitHub repo → Settings → Secrets and variables → Actions → `FIREBASE_SERVICE_ACCOUNT`. GitHub never shows it again once it's saved.
+- **Whose key it is:** the Google account **github-deploy-620** in the Firebase project `primosmusings-b47f7`. Its only role is **Firebase Hosting Admin**, so it can publish the website and nothing else.
+
+**To change the key** (do it straight away if it might have been seen by anyone):
+
+1. Google Cloud console → IAM & Admin → Service Accounts → **github-deploy-620** → **Keys**. If the key may have been seen, delete it first. The site stays up; only publishing stops until step 3.
+2. **Add key** → **Create new key** → **JSON**. A file downloads. Never put it in this folder, and never paste it into a chat.
+3. Open the file in Notepad, copy everything, and paste it into the GitHub secret above → **Update secret**.
+4. Delete the downloaded file, and any old key still on the Keys tab.
+5. Ask Claude to test a publish.
+
+Delete the **key**, not the whole account.
+
 ## SEO Pages — Automatic, Nothing To Do
 
 Every episode has its own page at `primosmusings.web.app/episodes/`, so Google can find it.

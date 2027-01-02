@@ -17,6 +17,7 @@ Read `FILE-INVENTORY.md` for what each file is and `WORKFLOW.md` for how things 
   3. Stop and get an explicit "yes".
   4. `NODE_OPTIONS=--use-system-ca firebase deploy --only firestore:rules --project primosmusings-b47f7` (the `NODE_OPTIONS` part is needed because security software on this PC intercepts secure connections).
 - **Admin = one account.** `isAdmin()` in `firestore.rules` checks Primo's User UID. Never go back to `request.auth != null` for writes: that lets in anyone with an account. Public writes are limited to one play or one vote at a time.
+- **Never loosen the `ignore` list in `firebase.json`.** Hosting publishes this whole folder, and the GitHub job writes its Google sign-in file (`gha-creds-*.json`) into it. Keep `gha-creds-*.json`, `**/.*`, `**/.*/**` and `*.md` ignored. GitHub publishes as **github-deploy-620** (Firebase Hosting Admin only); don't give it more roles. Never open, print or paste a key.
 - **Show stored text with `escHtml()`** (or `textContent`), never raw in `innerHTML`, in both `admin.html` and `index.html`.
 - Before starting a preview or dev server, ask which project to launch. Don't touch `.claude/launch.json` or other shared settings without asking.
 

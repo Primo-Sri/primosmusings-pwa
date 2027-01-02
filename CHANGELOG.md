@@ -4,6 +4,12 @@ All notable changes to the app are recorded here. Most recent first.
 
 ---
 
+## v77 — 2027-01-01
+- **Publishing security tidy-up.** Nothing looks different in the app.
+  - `firebase.json`: only app files go on the website now. Hidden files and folders, the notes (`*.md`) and the sign-in file GitHub makes while publishing (`gha-creds-*.json`) used to be included, and are now left out.
+  - New Google account for GitHub to publish with: **github-deploy-620**, role **Firebase Hosting Admin** only, so it can't touch the database or sign-ins. The old account and its key are deleted. A publish with the new key worked on Jan 1.
+  - Docs: WORKFLOW.md has a new section, **The key GitHub publishes with**.
+
 ## v76 — 2027-01-01
 - **Security fix: strangers can no longer plant code in the admin page.** Anyone could write titles into the episode cache and play counts, and admin showed them as raw web code. A check of the live data on Jan 1 found no code-like text in the play counts, episode cache, guest tags, newsletters, sport series or polls.
   - `admin.html` shows all stored text as plain text, and loads its episode list (newest 100) straight from the podcast feed helper instead of the Firestore copy.
